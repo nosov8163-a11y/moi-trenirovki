@@ -220,22 +220,63 @@ function changeGlass(el){
  el.textContent=next==='on'?'Отключить Liquid Glass':'Включить Liquid Glass';
  try{localStorage.setItem(themeKey,next)}catch{notify('Оформление изменено до перезагрузки')}
 }
-function backup(){popup(`<h2>Мои данные</h2><button class="full" onclick="changeGlass(this)">${document.documentElement.dataset.liquid==='on'?'Отключить':'Включить'} Liquid Glass</button><p>Записи хранятся только в этом браузере. Перед очисткой данных или сменой устройства скачайте копию.</p><p>${db.sessions.length} тренировок · ${db.measures.length+weightGroups().reduce((n,g)=>n+g[1].length,0)} замеров</p><button class="full yes" onclick="download()">Скачать копию JSON</button><button class="full" onclick="$('#file').click()">Загрузить из файла</button><small>Загрузка добавит результаты. Для замены программ и черновиков потребуется подтверждение.</small>`)}
+const emptyDiary=()=>!db.archive&&!db.sessions.length&&!db.measures.length&&!Object.keys(db.drafts).length&&JSON.stringify(db.programs)===JSON.stringify(defaults);
+function backup(){
+ popup(`<h2>Мои данные</h2><button class="full" onclick="changeGlass(this)">${document.documentElement.dataset.liquid==='on'?'Отключить':'Включить'} Liquid Glass</button>
+ <p>${db.sessions.length} тренировок · ${db.measures.length+weightGroups().reduce((n,g)=>n+g[1].length,0)} замеров · Черновики — ${Object.keys(db.drafts).length}</p>
+ <h2>Перенос на iPhone</h2>
+ <p>Safari и приложение с экрана «Домой» хранят записи отдельно. После переноса изменения не синхронизируются.</p>
+ ${emptyDiary()?'':`<small>В буфер обмена попадут личные записи и заметки. Вставляй их только в свой дневник.</small><button class="full yes" onclick="copyDiary(this)">Скопировать дневник</button>`}
+ <button class="full" onclick="pasteDiary()">Вставить дневник</button>
+ <button class="full" onclick="download()">Скачать копию JSON</button><button class="full" onclick="$('#file').click()">Загрузить из файла</button>`)
+}
+async function copyDiary(btn){
+ try{
+  if(locked||pending||localStorage.getItem(key)!==raw)return notify('Проверь сохранение данных и скачай копию');
+  btn.disabled=true;
+  await navigator.clipboard.writeText(JSON.stringify(db));
+  btn.textContent='Дневник скопирован ✓';
+  notify('Открой значок на экране «Домой» и нажми «Вставить дневник»')
+ }catch{notify('Не удалось скопировать. Скачай копию JSON и загрузи её в приложении.')}
+ finally{btn.disabled=false}
+}
+async function pasteDiary(){
+ let text;
+ try{text=await navigator.clipboard.readText()}
+ catch{notify('Разреши вставку или перенеси дневник через файл JSON');return}
+ importDiary(text)
+}
+function selectImportedDay(o){
+ p=Number.isInteger(o.p)&&o.programs[o.p]?o.p:0;
+ d=Number.isInteger(o.d)&&o.programs[p][1][o.d]?o.d:0
+}
 function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='training-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 const tuple=(x,n)=>Array.isArray(x)&&x.length===n&&x.every(v=>typeof v==='string');
 function validDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(v).toISOString().slice(0,10)===v}
 function valid(o){return o.version===1&&o.programs.length&&o.programs.every(([n,days])=>typeof n==='string'&&days.length&&days.every(rows=>rows.length&&rows.every(r=>tuple(r,2))))&&o.measures.every(r=>tuple(r,3)&&validDate(r[0])&&Number.isFinite(+r[2]))&&o.sessions.every(s=>tuple([s.name,s.date,s.id],3)&&validDate(s.date)&&s.rows.every(r=>tuple(r.slice(0,5),5)&&[0,1,2].includes(r[5])&&validExtra(r[6])))&&Object.entries(o.drafts).every(([k,s])=>/^\d+-\d+$/.test(k)&&validDate(s.date)&&s.rows.length===o.programs[k.split('-')[0]][1][k.split('-')[1]].length&&s.rows.every(r=>tuple(r.slice(0,5),5)&&[0,1,2].includes(r[5])&&validExtra(r[6])))}
 $('#file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const o=JSON.parse(await f.text());if(!valid(o)||(o.archive&&!archiveOK(o.archive)))throw Error();
- const replace=confirm('Заменить программы и черновики данными файла? Завершённые тренировки и замеры сохранятся. Нажмите «Отмена», чтобы выбрать загрузку только результатов.');
+ try{importDiary(await f.text())}catch{notify('Не удалось прочитать файл')}
+};
+function importDiary(text){
+ if(locked||pending)return notify('Сначала сохрани текущие изменения');
+ try{const o=JSON.parse(text);if(!valid(o)||(o.archive&&!archiveOK(o.archive)))throw Error();
+ const priorP=p,priorD=d;
+ if(emptyDiary()){
+  const n=o.measures.length+(o.archive?.weightGroups||[]).reduce((sum,g)=>sum+g[1].length,0);
+  if(!confirm('Перенести дневник на это устройство? Тренировок — '+o.sessions.length+', замеров — '+n+', черновиков — '+Object.keys(o.drafts).length+'.'))return;
+  const prev=db;db=o;selectImportedDay(o);
+  if(!save()){db=prev;p=priorP;d=priorD;return}
+  if(modal.open)modal.close();show(0);notify('Дневник перенесён на устройство');updateLocalWeight();return
+ }
+ const replace=confirm('Заменить программы и черновики из копии? Совпадающие записи истории останутся как есть. Завершённые тренировки и замеры сохранятся. Нажмите «Отмена», чтобы выбрать загрузку только результатов.');
  if(!replace&&!confirm('Добавить только тренировки и замеры?'))return;
  const prev=structuredClone(db);if(o.archive){const a=db.archive;db.archive=o.archive;if(a?.weightGroups&&!o.archive.weightGroups)Object.assign(db.archive,{weight:a.weight,weightGroups:a.weightGroups,weightDates:a.weightDates})}
- if(replace){db.programs=o.programs;db.drafts=o.drafts;p=d=0}
+ if(replace){db.programs=o.programs;db.drafts=o.drafts;selectImportedDay(o)}
  for(let s of o.sessions.slice().reverse())if(!db.sessions.some(t=>t.id===s.id))db.sessions.unshift(s);
  for(let m of o.measures)if(!db.measures.some(t=>t.join('|')===m.join('|')))db.measures.push(m);
- if(!save()){db=prev;return}modal.close();show(0);notify('Данные загружены');updateLocalWeight()
- }catch{notify('Нужен JSON из этого дневника')}
+ if(!save()){db=prev;p=priorP;d=priorD;return}modal.close();show(0);notify('Данные загружены');updateLocalWeight()
+ }catch{notify('Нужна копия из «Моих тренировок». Скопируй дневник в Safari или выбери файл JSON.')}
 };
 function show(i){plotId=0;if(i===3)historyDay=0;tab=i;status();$('h1').textContent=titles[i];$('nav').innerHTML=titles.map((t,j)=>`<button aria-current="${i===j?'page':'false'}" class="${i===j?'active':''}" onclick="show(${j})"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[j]}"/></svg>${t}</button>`).join('');[train,progress,programs,historyPage,warmup][i]();scrollTo(0,0)}
 const sorted=()=>db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date));
@@ -353,7 +394,7 @@ function train(){
  return [n,last?.[1]||m?.[1]||'',last?.[2]||m?.[2]||'',last?.[3]||'','',0,{sets:structuredClone(last?.[6]?.sets||[])}]})};
  app.innerHTML=`<header><svg class="terrain" aria-hidden="true" viewBox="0 0 360 170" preserveAspectRatio="none"><defs><linearGradient id="stripes"><stop stop-color="#ff4c11" stop-opacity="0"/><stop offset=".45" stop-color="#ff4e10"/><stop offset="1" stop-color="#ff9953"/></linearGradient></defs><g stroke="url(#stripes)" fill="none">${Array.from({length:38},(_,k)=>`<path stroke-width="${1+k/42}" d="M${85+k*3} 186 C${235+k*3} ${90-k*4} ${140+k*4} ${35-k*4} 385 ${-40+k*4}"/>`).join('')}</g></svg><div class="row"><div style="min-width:0;flex:1"><small>ПРОГРАММА</small><div class="pick"><select aria-label="Программа" onchange="switchDay(+this.value,0)">${db.programs.map(([n],i)=>`<option value="${i}" ${i===p?'selected':''}>${esc(n)}</option>`).join('')}</select></div><small>${date(draft.date)} · <span id="counter"></span></small></div><div id="ring"><b></b></div></div><div class="days">${days.map((_,j)=>`<button class="${j===d?'on':''}" onclick="switchDay(p,${j})">День ${j+1}</button>`).join('')}</div></header>
  <div class="row"><h2>Упражнения</h2><button class="link" onclick="finish()">Завершить</button></div>
- ${!db.sessions.length?'<button class="full" onclick="backup()">Загрузить свою историю ↓</button>':''}
+ ${emptyDiary()&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?`<div style="padding:14px;background:white;border-radius:20px"><h2>Перенос из Safari</h2><p class="hint">В Safari открой настройки дневника и нажми «Скопировать дневник». Затем вернись сюда.</p><button class="full yes" onclick="pasteDiary()">Вставить дневник</button><button class="full" onclick="$('#file').click()">Загрузить из файла</button></div>`:!db.sessions.length?'<button class="full" onclick="backup()">Загрузить свою историю ↓</button>':''}
  ${rows.map(([n,plan],i)=>{
  const r=draft.rows[i],past=attempts(n).slice(0,2);
  return `<article data-glass="widget"><details ${i===(draft.last??0)?'open':''}><summary><i></i><div><h2>${esc(n)}</h2><small>План · ${esc(plan)||'Свободный'}</small><small class="short"></small></div></summary>

@@ -141,6 +141,16 @@ html[data-liquid=on]{background:#e8efff;scroll-padding-bottom:116px}
 [data-liquid=on] .history-note{white-space:pre-wrap;line-height:1.55}
 [data-liquid=on] article .list b{margin-bottom:4px}
 [data-liquid=on] .line{min-height:100px}
+
+.spark{background:#ffffffb8;border-radius:16px;padding:10px 12px;margin:9px 0}
+.spark svg{display:block;width:100%;margin:4px auto}
+.spark small,.spark b{font-size:12px}
+.setrow{display:grid;grid-template-columns:24px 1fr 1fr 44px;gap:6px;align-items:center;text-align:center;margin:6px 0}
+.setrow input{margin:0}.setresult{display:block;font-size:15px;line-height:1.55}
+.short .setresult{display:inline}.short .setresult:not(:first-child){display:none}
+.next[hidden]{display:none}.next{display:block;margin:12px 0 0}.next select{margin:5px 0 0}
+.split{display:block;margin:auto}.split,.setrow+.row button{font-size:13px}
+.actions{margin-top:5px}
 </style>
 <div id="notice" role="status" hidden></div>
 <div class="row top"><div><small id="store"></small><h1></h1></div><button data-glass="control" onclick="backup()" aria-label="Данные и резервная копия"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/><g fill="white"><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></g></svg></button></div>
@@ -179,7 +189,7 @@ function backup(){popup(`<h2>Мои данные</h2><button class="full" onclic
 function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='training-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 const tuple=(x,n)=>Array.isArray(x)&&x.length===n&&x.every(v=>typeof v==='string');
 function validDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(v).toISOString().slice(0,10)===v}
-function valid(o){return o.version===1&&o.programs.length&&o.programs.every(([n,days])=>typeof n==='string'&&days.length&&days.every(rows=>rows.length&&rows.every(r=>tuple(r,2))))&&o.measures.every(r=>tuple(r,3)&&validDate(r[0])&&Number.isFinite(+r[2]))&&o.sessions.every(s=>tuple([s.name,s.date,s.id],3)&&validDate(s.date)&&s.rows.every(r=>tuple(r.slice(0,5),5)&&[0,1,2].includes(r[5])))&&Object.entries(o.drafts).every(([k,s])=>/^\d+-\d+$/.test(k)&&validDate(s.date)&&s.rows.length===o.programs[k.split('-')[0]][1][k.split('-')[1]].length&&s.rows.every(r=>tuple(r.slice(0,5),5)&&[0,1,2].includes(r[5])))}
+function valid(o){return o.version===1&&o.programs.length&&o.programs.every(([n,days])=>typeof n==='string'&&days.length&&days.every(rows=>rows.length&&rows.every(r=>tuple(r,2))))&&o.measures.every(r=>tuple(r,3)&&validDate(r[0])&&Number.isFinite(+r[2]))&&o.sessions.every(s=>tuple([s.name,s.date,s.id],3)&&validDate(s.date)&&s.rows.every(r=>tuple(r.slice(0,5),5)&&[0,1,2].includes(r[5])&&validExtra(r[6])))&&Object.entries(o.drafts).every(([k,s])=>/^\d+-\d+$/.test(k)&&validDate(s.date)&&s.rows.length===o.programs[k.split('-')[0]][1][k.split('-')[1]].length&&s.rows.every(r=>tuple(r.slice(0,5),5)&&[0,1,2].includes(r[5])&&validExtra(r[6])))}
 $('#file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const o=JSON.parse(await f.text());if(!valid(o)||(o.archive&&!archiveOK(o.archive)))throw Error();
@@ -198,7 +208,50 @@ const aliases=new Map([['Т-образный','Т-образная тяга'],['
 const canonical=n=>aliases.get(n)||n;
 const fullHistory=()=>db.sessions.filter(s=>s.id.startsWith('archive-')&&s.name==='2 дня · День 1').length>=8;
 const attempts=n=>sorted().flatMap(s=>s.rows.filter(r=>canonical(r[0])===canonical(n)).map(r=>[s.date,r]));
-const result=r=>esc(r[1]||'—')+' × '+esc(r[2]||'—')+(r[3]?' · '+esc(r[3])+' кг':'');
+const validExtra=x=>x==null||(Array.isArray(x.sets)&&x.sets.every(t=>tuple(t,2)));
+const detailsOf=r=>r[6]||{sets:[]};
+const setSummary=([reps,w])=>esc(reps||'—')+' повт.'+(w?' · '+esc(w)+' кг':'');
+function result(r){
+ const sets=detailsOf(r).sets;
+ if(!sets.length)return esc(r[1]||'—')+' × '+esc(r[2]||'—')+(r[3]?' · '+esc(r[3])+' кг':'');
+ return sets.map((v,j)=>'<span class="setresult">'+(j+1)+'. '+setSummary(v)+'</span>').join('')
+}
+function changeSets(i,sets){
+ const r=draft.rows[i];
+ if(!sets.length)return;
+ r[1]=String(sets.length);
+ const reference=sets.reduce((best,t)=>Number(t[1].replace(',','.'))>Number(best[1].replace(',','.'))?t:best);
+ r[2]=reference[0];r[3]=reference[1];
+ edit(i,6,{...detailsOf(r),sets});
+}
+function startSets(i){
+ const r=draft.rows[i],count=Number(r[1]||1);
+ if(!Number.isSafeInteger(count)||count<1||count>100)return notify('Укажи от 1 до 100 подходов');
+ changeSets(i,Array.from({length:count},()=>[r[2],r[3]]));renderInputs(i)
+}
+function renderInputs(i){
+ const r=draft.rows[i],sets=detailsOf(r).sets,box=$('#fields'+i);
+ if(!sets.length){
+  box.innerHTML=`<div class="grid">${['Подходы','Повторы','Вес, кг'].map((l,k)=>`<label>${l}<input onfocus="this.select()" inputmode="${k===2?'decimal':k?'text':'numeric'}" placeholder="—" oninput="edit(${i},${k+1},this.value)" value="${esc(r[k+1])}"></label>`).join('')}</div><button class="link split" onclick="startSets(${i})">По подходам</button>`;return
+ }
+ box.innerHTML='<div class="setrow"><small>№</small><small>Повторы</small><small>Вес, кг</small></div>'+sets.map((t,j)=>`<div class="setrow"><b>${j+1}</b>${t.map((v,k)=>`<input aria-label="Подход ${j+1}, ${k?'вес':'повторы'}" inputmode="${k?'decimal':'text'}" onfocus="this.select()" value="${esc(v)}" placeholder="—" oninput="setValueAt(${i},${j},${k},this.value)">`).join('')}<button aria-label="Удалить подход ${j+1}" onclick="removeSet(${i},${j})" ${sets.length===1?'disabled':''}>−</button></div>`).join('')+`<div class="row"><button class="link" onclick="addSet(${i})">＋ Подход</button><button class="link" onclick="combine(${i})">Общий ввод</button></div><small>В график попадёт максимальный вес за занятие.</small>`
+}
+function setValueAt(i,j,k,v){const rows=draft.rows[i][6].sets;rows[j][k]=v;changeSets(i,rows)}
+function addSet(i){let sets=draft.rows[i][6].sets;changeSets(i,[...sets,[...sets.at(-1)]]);renderInputs(i)}
+function removeSet(i,j){changeSets(i,draft.rows[i][6].sets.filter((_,k)=>k!==j));renderInputs(i)}
+function combine(i){
+ const r=draft.rows[i],x=r[6];
+ if(x.sets.some(t=>t[0]!==r[2]||t[1]!==r[3])&&!confirm('Заменить разные подходы одним значением для всех? Останется подход с максимальным весом.'))return;
+ edit(i,6,{...x,sets:[]});renderInputs(i)
+}
+function mini(n){
+ const data=series(canonical(n)).slice(-10);
+ if(!data.length)return '';
+ const values=data.map(x=>x[1]),lo=Math.min(...values),hi=Math.max(...values);
+ const coords=values.map((v,i)=>[values.length===1?150:6+288*i/(values.length-1),lo===hi?25:43-36*(v-lo)/(hi-lo)]);
+ const delta=values.at(-1)-values[0];
+ return `<div class="spark"><div class="row"><small>Макс. вес · ${values.length} зан.</small><b>${values.length===1?'':(delta>0?'+':'')+delta.toLocaleString('ru')+' кг'}</b></div><svg viewBox="0 0 300 51" role="img" aria-label="Вес в килограммах по занятиям: ${values.join('; ')}"><path d="M5 25H295" stroke="#6677a533" stroke-dasharray="3 4"/><polyline points="${coords.join(' ')}" fill="none" stroke="#7685a7" stroke-width="2.2" stroke-linejoin="round"/>${coords.map(([x,y],j)=>`<circle cx="${x}" cy="${y}" r="4.5" stroke="white" stroke-width="1.5" fill="${['#71809c','#008866','#c4511b'][data[j][2]]}"><title>${date(data[j][0])} · ${values[j]} кг</title></circle>`).join('')}</svg><div class="row"><small>${date(data[0][0])} · ${values[0].toLocaleString('ru')} кг</small><small>${data.length>1?date(data.at(-1)[0])+' · '+values.at(-1).toLocaleString('ru')+' кг':''}</small></div></div>`
+}
 const slot=()=>p+'-'+d;
 let draft;
 function switchDay(a,b){p=a;d=b;save();show(0)}
@@ -206,19 +259,19 @@ function train(){
  const [name,days]=db.programs[p],rows=days[d];
  draft=db.drafts[slot()]||{date:today(),rows:rows.map(([n,plan])=>{
  const last=attempts(n)[0]?.[1],m=plan.match(/^(\d+)[х×x](\d+|max)/i);
- return [n,last?.[1]||m?.[1]||'',last?.[2]||m?.[2]||'',last?.[3]||'','',0]})};
+ return [n,last?.[1]||m?.[1]||'',last?.[2]||m?.[2]||'',last?.[3]||'','',0,{sets:structuredClone(last?.[6]?.sets||[])}]})};
  app.innerHTML=`<header data-glass="widget"><div class="row"><div style="min-width:0;flex:1"><small>ПРОГРАММА</small><select aria-label="Программа" onchange="switchDay(+this.value,0)">${db.programs.map(([n],i)=>`<option value="${i}" ${i===p?'selected':''}>${esc(n)}</option>`).join('')}</select><small>${date(draft.date)} · <span id="counter"></span></small></div><div id="ring"><b></b></div></div><div class="days">${days.map((_,j)=>`<button class="${j===d?'on':''}" onclick="switchDay(p,${j})">День ${j+1}</button>`).join('')}</div></header>
  <div class="row"><h2>Упражнения</h2><button class="link" onclick="finish()">Завершить ✓</button></div>
  ${!db.sessions.length?'<button class="full" onclick="backup()">Загрузить свою историю ↓</button>':''}
  ${rows.map(([n,plan],i)=>{
  const r=draft.rows[i],past=attempts(n).slice(0,2);
  return `<article data-glass="widget"><details ${i===0?'open':''}><summary><i></i><div><h2>${esc(n)}</h2><small>План · ${esc(plan)||'Свободный'}</small><small class="short"></small></div></summary>
- ${past.map(([dt,v],j)=>{let diff=(Date.parse(draft.date)-Date.parse(dt))/86400000;let info=`<div class="past ${v[5]===2?'bad':v[5]===0?'neutral':''}"><div class="row"><span>${date(dt)}</span><strong>${['Без отметки','✓ Выполнено','↻ Повторить'][v[5]]}</strong></div><b>${result(v)}</b>${diff>=0?'<small>Прошло дней · '+diff+'</small>':''}${v[4]?'<p>'+esc(v[4])+'</p>':''}</div>`;return j?'<details><summary>Предпоследний результат</summary>'+info+'</details>':info}).join('')||'<p class="hint">Нет прошлых результатов</p>'}
- <div class="grid">${['Подходы','Повторы','Вес, кг'].map((l,k)=>`<label>${l}<input onfocus="this.select()" inputmode="${k===2?'decimal':k?'text':'numeric'}" placeholder="—" oninput="edit(${i},${k+1},this.value)" value="${esc(r[k+1])}"></label>`).join('')}</div>
- <div class="row actions"><button onclick="mark(${i},1)">✓ Сделал</button><button onclick="mark(${i},2)">↻ Не сделал</button></div>
- <aside><details ${r[4]?'open':''}><summary>Примечание</summary><textarea aria-label="Примечание" oninput="edit(${i},4,this.value)">${esc(r[4])}</textarea></details></aside></details></article>`
+ ${past.map(([dt,v],j)=>{let diff=(Date.parse(draft.date)-Date.parse(dt))/86400000;let info=`<div class="past ${v[5]===2?'bad':v[5]===0?'neutral':''}"><div class="row"><span>${date(dt)}</span><strong>${['Без отметки','✓ Сделал','× Не сделал'][v[5]]}</strong></div><b>${result(v)}</b>${diff>=0?'<small>Прошло дней · '+diff+'</small>':''}${v[4]?'<p>'+esc(v[4])+'</p>':''}</div>`;return j?'<details><summary>Предпоследний результат</summary>'+info+'</details>':info}).join('')||'<p class="hint">Нет прошлых результатов</p>'}
+ <div id="fields${i}"></div>
+ <div class="row actions"><button onclick="mark(${i},1)">✓ Сделал</button><button onclick="mark(${i},2)">× Не сделал</button></div>
+ ${mini(n)}<aside><details ${r[4]?'open':''}><summary>Примечание</summary><textarea aria-label="Примечание" oninput="edit(${i},4,this.value)">${esc(r[4])}</textarea></details></aside></details></article>`
  }).join('')}<button class="full yes" onclick="finish()">Завершить тренировку</button><p class="hint">В историю попадут только отмеченные упражнения. Черновики сохраняются отдельно для каждого дня.</p>`;
- update()
+ rows.forEach((_,i)=>renderInputs(i));update()
 }
 function edit(i,k,v){draft.rows[i][k]=v;db.drafts[slot()]=draft;save();update()}
 function mark(i,v){edit(i,5,draft.rows[i][5]===v?0:v)}
@@ -228,12 +281,13 @@ function update(){
  document.querySelectorAll('article').forEach((a,i)=>{const r=draft.rows[i],v=r[5],prev=attempts(r[0])[0];
  a.querySelector('i').textContent=v?v===1?'✓':'↻':String(i+1).padStart(2,'0');
  a.querySelector('i').className=v?v===1?'selected':'bad':'';
- a.querySelector('.short').innerHTML=v?result(r):prev?'Было · '+result(prev[1]):'Нет прошлых результатов';
- a.querySelectorAll('button').forEach((b,j)=>{b.className=v===j+1?j?'bad':'selected':v||j?'':'yes';b.setAttribute('aria-pressed',v===j+1)})})
+ const recap=v?r:prev?.[1];
+ a.querySelector('.short').innerHTML=recap?(v?'':'Было · ')+(detailsOf(recap).sets.length?esc(recap[1])+' подх. '+(recap[3]?'· до '+esc(recap[3])+' кг':''):result(recap))+' · '+['Без отметки','✓ Сделал','× Не сделал'][recap[5]]:'Нет прошлых результатов';
+ a.querySelectorAll('.actions button').forEach((b,j)=>{b.className=v===j+1?j?'bad':'selected':v||j?'':'yes';b.setAttribute('aria-pressed',v===j+1)})})
 }
 function finish(){
  const rows=draft.rows.filter(r=>r[5]);if(!rows.length)return notify('Сначала отметьте упражнения');
- for(let r of rows)if((r[5]===1&&(!r[1]||!r[2].trim()))||(r[1]&&!/^\d+$/.test(r[1]))||(r[3]&&!/^\d+([.,]\d+)?$/.test(r[3])))return notify('Проверьте поля упражнения «'+r[0]+'»');
+ for(let r of rows)if(detailsOf(r).sets.some(([rep,w])=>(r[5]===1&&!rep.trim())||(w&&!/^\d+([.,]\d+)?$/.test(w)))||(r[5]===1&&(!r[1]||!r[2].trim()))||(r[1]&&!/^\d+$/.test(r[1]))||(r[3]&&!/^\d+([.,]\d+)?$/.test(r[3])))return notify('Проверьте поля упражнения «'+r[0]+'»');
  popup(`<h2>Завершить тренировку?</h2><p>Сохранятся ${rows.length} из ${draft.rows.length} упражнений. Неотмеченные строки будут пропущены, черновик этого дня закроется.</p><label>Дата занятия<input type="date" id="when" value="${esc(draft.date)}"></label><button class="full yes" id="commit">Сохранить в историю</button>`);
  $('#commit').onclick=()=>{const dt=$('#when').value;if(!dt)return;
  db.sessions.unshift({id:uid(),date:dt,name:db.programs[p][0]+' · День '+(d+1),rows});delete db.drafts[slot()];
@@ -254,14 +308,14 @@ function historyPage(){
  app.innerHTML='<div class="tabs" role="group" aria-label="История программы 2 дня">'+['Все','День 1','День 2'].map((n,i)=>`<button aria-pressed="${historyDay===i}" class="${historyDay===i?'yes':''}" onclick="historyDay=${i};historyPage()">${n}</button>`).join('')+'</div>';
  if(!historyDay&&db.archive)app.innerHTML+='<small>Завершено занятий — '+records.length+'</small>';
  if(historyDay)app.innerHTML+='<small>Программа «2 дня» · Завершено занятий — '+records.length+'</small>';
- app.innerHTML+=records.map((s,i)=>`<article data-glass="widget"><details ${i?'':'open'}><summary><div><h2>${date(s.date)}</h2><small>${esc(s.name)} · Упражнений ${s.rows.length}</small></div></summary>${s.rows.map(r=>`<div class="list"><b>${esc(r[0])}</b><div class="row"><span>${result(r)}</span><em class="${r[5]===2?'fail':r[5]===0?'neutral':''}">${['Без отметки','✓ Сделал','↻ Повторить'][r[5]]}</em></div><small>${esc(r[4])}</small></div>`).join('')}</details></article>`).join('')||'<article data-glass="widget"><h2>Пока нет записей</h2><p>Заверши тренировку или загрузи копию дневника.</p></article>';
+ app.innerHTML+=records.map((s,i)=>`<article data-glass="widget"><details ${i?'':'open'}><summary><div><h2>${date(s.date)}</h2><small>${esc(s.name)} · Упражнений ${s.rows.length}</small></div></summary>${s.rows.map(r=>`<div class="list"><b>${esc(r[0])}</b><div class="row"><span>${result(r)}</span><em class="${r[5]===2?'fail':r[5]===0?'neutral':''}">${['Без отметки','✓ Сделал','× Не сделал'][r[5]]}</em></div><small>${esc(r[4])}</small></div>`).join('')}</details></article>`).join('')||'<article data-glass="widget"><h2>Пока нет записей</h2><p>Заверши тренировку или загрузи копию дневника.</p></article>';
  app.innerHTML+=(historyDay===1?'':dayTwoNotes())+(historyDay===2?'':oldHistory())+'<button class="full" onclick="backup()">Импорт и резервная копия</button>'
 }
 function graph(points,unit){
  if(!points.length)return '<p class="hint">Пока нет значений для графика</p>';
  const vals=points.map(a=>a[1]),min=Math.min(...vals),max=Math.max(...vals),last=points.at(-1),delta=last[1]-points[0][1];
  const xy=points.map((a,i)=>[9+i*302/Math.max(1,points.length-1),max===min?55:96-(a[1]-min)*82/(max-min)]);
- return `<div class="row"><h2>${last[1].toLocaleString('ru')} ${unit}</h2><small>${points.length>1?(delta>0?'+':'')+delta.toLocaleString('ru')+' '+unit:'Первый результат'}</small></div><svg viewBox="0 0 320 110" class="line"><path stroke="#e7e9f4" d="M5 14H315M5 55H315M5 96H315"/><polyline points="${xy.join(' ')}" fill="none" stroke="#6555dd" stroke-width="3" stroke-linejoin="round"/>${xy.map(([x,y],j)=>`<circle cx="${x}" cy="${y}" r="4" stroke="white" fill="${points[j][2]===0?'#8891a2':points[j][2]===2?'#e77b43':'#5144c4'}"/>`).join('')}</svg><div class="row"><small>${date(points[0][0])}</small><small>${date(last[0])}</small></div><details><summary>Все значения</summary>${points.slice().reverse().map(([dt,v,status])=>`<div class="row list"><small>${dt?date(dt):'Дата не указана'}</small><b>${v} ${unit} ${status===2?'· Повторить':status===0?'· Без отметки':''}</b></div>`).join('')}</details>`
+ return `<div class="row"><h2>${last[1].toLocaleString('ru')} ${unit}</h2><small>${points.length>1?(delta>0?'+':'')+delta.toLocaleString('ru')+' '+unit:'Первый результат'}</small></div><svg viewBox="0 0 320 110" class="line"><path stroke="#e7e9f4" d="M5 14H315M5 55H315M5 96H315"/><polyline points="${xy.join(' ')}" fill="none" stroke="#6555dd" stroke-width="3" stroke-linejoin="round"/>${xy.map(([x,y],j)=>`<circle cx="${x}" cy="${y}" r="4" stroke="white" fill="${points[j][2]===0?'#8891a2':points[j][2]===2?'#c4511b':points[j][2]===1?'#008866':'#5144c4'}"/>`).join('')}</svg><div class="row"><small>${date(points[0][0])}</small><small>${date(last[0])}</small></div><details><summary>Все значения</summary>${points.slice().reverse().map(([dt,v,status])=>`<div class="row list"><small>${dt?date(dt):'Дата не указана'}</small><b>${v} ${unit} ${status===2?'· Не сделал':status===0?'· Без отметки':''}</b></div>`).join('')}</details>`
 }
 function progress(){
  const names=[...new Set(sorted().flatMap(s=>s.rows.map(r=>canonical(r[0]))))];
@@ -299,13 +353,16 @@ function oldHistory(){
  if(fullHistory())return '<article data-glass="widget"><details><summary>Заметка о тренировках</summary><div style="white-space:pre-wrap;line-height:1.55">'+esc(a.note)+'</div></details></article>';
  const columns=Array.from({length:9},(_,i)=>a.charts.flatMap(([n,list])=>list.filter(t=>t[0]===i).map(t=>[n,...t.slice(1)])));
  return '<article data-glass="widget"><h2>День 1 · Рабочие веса из архива</h2><p class="hint">Точки со старых графиков по порядку. Повторы и даты без подписей не восстанавливались. Последняя точка соответствует записи выше.</p>'+
- columns.map((rows,i)=>`<details><summary>${rows[0][1]?date(rows[0][1]):'Дата не указана'} · № ${i+1}</summary>${rows.map(([n,dt,w,v])=>`<div class="list"><b>${esc(n)}</b><div class="row"><span>${w.toLocaleString('ru')} кг</span><em class="${v===2?'fail':''}">${['Без отметки','✓ Выполнено','↻ Повторить'][v]}</em></div></div>`).join('')}</details>`).reverse().join('')+'</article><article data-glass="widget"><details><summary>Заметка о тренировках</summary><div style="white-space:pre-wrap;line-height:1.55">'+esc(a.note)+'</div></details></article>'
+ columns.map((rows,i)=>`<details><summary>${rows[0][1]?date(rows[0][1]):'Дата не указана'} · № ${i+1}</summary>${rows.map(([n,dt,w,v])=>`<div class="list"><b>${esc(n)}</b><div class="row"><span>${w.toLocaleString('ru')} кг</span><em class="${v===2?'fail':''}">${['Без отметки','✓ Сделал','× Не сделал'][v]}</em></div></div>`).join('')}</details>`).reverse().join('')+'</article><article data-glass="widget"><details><summary>Заметка о тренировках</summary><div style="white-space:pre-wrap;line-height:1.55">'+esc(a.note)+'</div></details></article>'
 }
-function weights(n){
+function series(n){
  const saved=fullHistory()?[]:db.archive?.charts.find(c=>c[0]===n)?.[1]||[];
  const points=saved.map(([i,dt,w,v])=>[dt,w,v]);
  const rows=sorted().reverse().filter(s=>!saved.length||s.id!=='snapshot-20261215').flatMap(s=>s.rows.filter(r=>canonical(r[0])===n&&r[3]).map(r=>[s.date,+r[3].replace(',','.'),r[5]]));
- return graph([...points,...rows],'кг')+(points.length?'<p class="hint">Архив и новые записи. Оранжевый — повторить, серый — без отметки. Шаг графика — одна попытка.</p>':'')
+ return [...points,...rows]
+}
+function weights(n){
+ return graph(series(n),'кг')+(series(n).length?'<p class="hint">Архив и новые записи. Для разных подходов показан максимальный вес. Зелёный — сделал, оранжевый — не сделал, серый — без отметки. Шаг графика — одна попытка.</p>':'')
 }
 function oldWarm(){
  if(!db.archive)return '';

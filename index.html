@@ -228,7 +228,7 @@ $('#file').onchange=async e=>{
  if(replace){db.programs=o.programs;db.drafts=o.drafts;p=d=0}
  for(let s of o.sessions.slice().reverse())if(!db.sessions.some(t=>t.id===s.id))db.sessions.unshift(s);
  for(let m of o.measures)if(!db.measures.some(t=>t.join('|')===m.join('|')))db.measures.push(m);
- if(!save()){db=prev;return}modal.close();show(0);notify('Данные загружены')
+ if(!save()){db=prev;return}modal.close();show(0);notify('Данные загружены');updateLocalWeight()
  }catch{notify('Нужен JSON из этого дневника')}
 };
 function show(i){plotId=0;if(i===3)historyDay=0;tab=i;status();$('h1').textContent=titles[i];$('nav').innerHTML=titles.map((t,j)=>`<button aria-current="${i===j?'page':'false'}" class="${i===j?'active':''}" onclick="show(${j})"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[j]}"/></svg>${t}</button>`).join('');[train,progress,programs,historyPage,warmup][i]();scrollTo(0,0)}
@@ -503,8 +503,32 @@ function mergeArchive(o){
  for(const m of o.measures)if(!db.measures.some(t=>t[0]===m[0]&&t[1]===m[1]&&+t[2]===+m[2]))db.measures.push(m);
  db.archive=o.archive
 }
+function appendWeight(o){
+      for(const m of o.measures)if(m[1]==='Вес'&&o.archive.weightDates.includes(m[0])&&!db.measures.some(t=>t[0]===m[0]&&t[1]===m[1]))db.measures.push(m);
+      const {weight,weightGroups,weightDates}=o.archive;
+      Object.assign(db.archive,{weight,weightGroups,weightDates});
+}
+// Only the missing measurements are encrypted with material from the old local archive.
+async function updateLocalWeight(){
+ const source=db.archive;
+ if(!source||source.weightGroups||locked||pending)return;
+ try{
+  const packed=Uint8Array.from(atob('ybTaclUNlGz2PeodhWE6YJjHcvJgLIEZzPfro/5hm9hKER8YWlls7Lm37gOnhL3WpBAo0W3NQDMzH1Gim/R/hKR53HnbSBPJIAYN6KDB02HJUfaFi64bSC14474EgOcveiSZVtPbEo6TT3HeSxmo1iZYTx+jSKgxNOYZ4KhzuCMescEsFkkegm1TFQ1A9zOGkNSsgGGsmMo770R/BZPf9IA3xEgAw5FDORku2Q+JybiUOPr+Bbntmer6ZmgOM959zTyC//Hd0dpLyWn9XdGZtFmrHUC5D1geotdRwH5YyDX+DnnZAWvQgD3CSMywsFFVi8PTzyXlct9Zq+EA3ptd8P8euQ7yiL4vH0Bu0cNWjnQ3c1Qob/NTEg7A+G+8bXXPXqv77BqA5N3FqJp+J11QVs3NHL3Bdr8ZxTFiiX3ffIaJ7SpnewisdM/K9G/IFKED9lnQBgdahAo3Yq5qhNJn7LgXgSOulFsXfybJuVgKLS9aXdcLPlmKfwj2JVKZCO8clQDJkgcHygJoYCGcvP3bWAozLgrjW0LOA5uHDlitmnajyB6EFZfXC90YGk3nFafI7SILnhm7H6TBex2/uguLBj4/WQKJkPwLnY8zZinx16LCayvxv6B4jPrNuybti33bI3bQtVJKD2kvuhudrXrfHoVz0WqCnE/iQRKS/sK4D445Z+jI004jCXNYJ2Dxzk5Gl0skMurD3nnDaTQmvHcpJmVcBEtA2tT5gg=='),v=>v.charCodeAt(0));
+  const bytes=new TextEncoder().encode([source.note,source.warmNote,JSON.stringify(source.warm)].join('\n'));
+  const material=await crypto.subtle.importKey('raw',bytes,'PBKDF2',false,['deriveKey']);
+  const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt:packed.slice(0,16),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
+  const body=await crypto.subtle.decrypt({name:'AES-GCM',iv:packed.slice(16,28)},aes,packed.slice(28));
+  if(db.archive!==source||source.weightGroups||pending||locked||localStorage.getItem(key)!==raw)return;
+  const previous=db.measures.slice(),original=db.archive;
+  db.archive={...source};
+  appendWeight(JSON.parse(new TextDecoder().decode(body)));
+  if(!save()){db.measures=previous;db.archive=original;return}
+  if(tab===1&&metric==='Вес')progress();
+  notify('График веса обновлён')
+ }catch{if(db.archive===source&&!source.weightGroups)notify('Для обновления веса открой личную ссылку')}
+}
 async function loadPersonal(){
- if(!location.hash.startsWith('#open='))return show(0);
+ if(!location.hash.startsWith('#open=')){show(0);return updateLocalWeight()}
  const token=location.hash.slice(6);
  history.replaceState(null,'',location.pathname+location.search);
  try{
@@ -519,9 +543,7 @@ async function loadPersonal(){
     if(!db.archive)mergeArchive(o);
     else for(const s of o.sessions)if(!db.sessions.some(t=>t.id===s.id))db.sessions.push(s);
     if(updateWeight){
-      for(const m of o.measures)if(m[1]==='Вес'&&o.archive.weightDates.includes(m[0])&&!db.measures.some(t=>t[0]===m[0]&&t[1]===m[1]))db.measures.push(m);
-      const {weight,weightGroups,weightDates}=o.archive;
-      Object.assign(db.archive,{weight,weightGroups,weightDates});
+      appendWeight(o);
       if(save()){show(1);notify('История веса обновлена');return}
     }else if(save())notify('История обновлена · '+o.sessions.length+' занятий в архиве')
   }

@@ -1,156 +1,99 @@
 <!doctype html><html lang="ru" data-liquid="on" data-lg-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мои тренировки</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:600px;background:#f3f5fa;color:#19213b;font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:24px 16px calc(110px + env(safe-area-inset-bottom))}button,input,textarea{font:inherit;color:inherit;min-width:0;border:0;border-radius:14px;background:#edf0f7;min-height:46px;font-weight:600}button,summary{cursor:pointer}button:active{transform:scale(.97)}small,label{font-size:13px;color:#65708a}h1{font-size:30px;letter-spacing:-1px;margin:6px 0 18px}h2{font-size:19px;letter-spacing:-.4px;margin:0 0 5px}header,.row,summary,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{background:linear-gradient(115deg,#272754,#4945a8);padding:19px 21px;color:white;border-radius:23px;margin-bottom:22px}header small{color:#dcdafe}header b{font-size:23px;display:block;margin-bottom:6px}#ring{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#82edca var(--p,0%),#ffffff30 0)}#ring b{background:#413e95;border-radius:50%;width:58px;line-height:58px;text-align:center;margin:0;font-size:17px}
-article{background:white;border-radius:21px;padding:17px;margin:12px 0;box-shadow:0 3px 14px #23366309}summary{list-style:none;min-height:48px}summary::-webkit-details-marker{display:none}summary:after{content:'⌄';font-size:21px;color:#66708a;align-self:center}details[open]>summary:after{transform:rotate(180deg)}summary div{flex:1}i{display:grid;place-items:center;width:40px;height:40px;background:#efedff;border-radius:13px;color:#594ed3;font:bold 16px Arial}.past{background:#e8f7f1;color:#147257;margin:15px 0;border-radius:14px;padding:12px;font-size:13px}.past b{display:block;font-size:18px;margin-top:6px}.bad{background:#fff2df;color:#945009}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}input,textarea{width:100%;margin-top:7px;text-align:center;background:#f4f6fb;border:1px solid #e4e8f1;font-size:19px;color:#1b2440}textarea{text-align:left;padding:10px;font-size:16px}button{flex:1;font-size:14px}.yes{background:#564bdc;color:white}.selected{background:#12785b;color:white}.actions{margin-top:14px}nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,600px);background:#fffffff5;border-top:1px solid #e7e9ef;padding:9px 8px calc(10px + env(safe-area-inset-bottom));gap:0}nav button{background:none;font-size:11px;color:#636e86;padding:4px 0}nav .active{color:#564bdc;background:#f1efff}svg{display:block;margin:0 auto 5px}aside{font-size:13px;color:#596783;margin-top:14px}section{display:none}section.active{display:block}p{line-height:1.55}.trend{width:100%;margin:16px 0}summary small{display:block;line-height:1.5}details[open] .short{display:none}
-:root{--accent:#5949db}body{padding-top:max(18px,env(safe-area-inset-top));font-variant-numeric:tabular-nums;overflow-wrap:anywhere}button,input,select{touch-action:manipulation}button:focus-visible,input:focus,select:focus{outline:2px solid #857af5}button{padding:0 10px}button:disabled{opacity:.55}h1{margin:0;letter-spacing:-1.3px}h2{letter-spacing:-.6px}header{position:relative;overflow:hidden;padding:18px 19px;display:block;background:linear-gradient(125deg,#222049,#5142ba);margin:18px 0 23px}header:before{content:'';position:absolute;width:420px;height:340px;top:-145px;right:-204px;transform:rotate(32deg);background:repeating-radial-gradient(ellipse,transparent 0 9px,#bebaff23 10px 11px);pointer-events:none}header>*{position:relative}header .row{margin-bottom:14px}header button{background:#ffffff18;color:white;min-height:44px;border:1px solid #ffffff25}header .on{background:white;color:#392d89}header select{background:transparent;color:white;font-size:23px;border:0;padding:0;max-width:100%;display:block;min-height:42px;font-weight:bold}option{color:#222;background:white}#ring{flex:none}#ring b{margin:0}nav{gap:0;z-index:3;padding-inline:3px}nav button{font-size:clamp(9px,2.7vw,12px);min-height:54px}nav svg{margin:0 auto 4px}small{line-height:1.45}article{padding:16px}.past{margin:10px 0}.past summary{min-height:30px}.past summary:after{font-size:16px}.past b{margin:3px 0 0}.past small{color:inherit}.past p{margin:6px 0 0;white-space:pre-wrap}aside{margin-top:5px}aside summary{min-height:40px}.actions{margin-top:12px}.full,select,input[type=date]{display:block;width:100%;max-width:100%;min-width:0;margin:10px 0;padding:10px;font:600 16px -apple-system,Arial,sans-serif;min-height:46px;color:#202440;background:white;border-radius:13px;border:1px solid #dde1ed}.full.yes{background:var(--accent);color:white;min-height:52px}.link{background:none;color:#564bdc;flex:none;padding:0 4px}.hint{font-size:13px;color:#596783;line-height:1.5}.saved{color:#12785b}.top{margin-bottom:14px}.top button{width:44px;min-height:44px;border-radius:50%;background:white;flex:none;color:#5246bf}.top svg{margin:auto}.badge{color:#6252db;font-weight:bold;font-size:12px;letter-spacing:1px}.list{padding:12px 0;border-bottom:1px solid #eceef5}.list:last-child{border:0}.list b{display:block}.list em{font-size:13px;color:#12785b;font-style:normal}.list .fail{color:#ab4b13}#notice{pointer-events:none;position:fixed;top:15px;left:50%;transform:translateX(-50%);z-index:6;background:#202440;color:white;padding:13px 20px;width:min(90%,420px);border-radius:16px}dialog{border:none;border-radius:22px;color:inherit;width:min(92%,460px);padding:21px}dialog::backdrop{background:#16173366}.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px}.days button{padding:0;font-size:13px}.line{width:100%;margin:12px 0}.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{padding:0 6px}textarea{min-height:85px}article select{background:#f4f6fb;border:0}input[type=date]{appearance:none}details[open] .short{display:none}main>details{margin-top:12px}summary div{min-width:0}summary i{flex:none}#app>article:has(>details[open]){box-shadow:0 4px 20px #312f6710}.error{color:#9e3713}#store{display:block;margin-bottom:3px}input{scroll-margin:130px}
-@media(min-width:840px){body{padding-top:40px}header{padding:23px 26px}nav{border-radius:22px;bottom:15px;box-shadow:0 5px 28px #15255b17}}
-@media(max-width:365px){body{padding-inline:10px}article{padding:12px}h1{font-size:26px}.past{padding:10px}.actions button{padding:0 4px}h2{font-size:17px}}
-/* Liquid Glass · scoped web material. Mount once after the base theme. */
-[data-liquid="on"] {
-  --lg-ink:#111b34;
-  --lg-solid:#f3f6fc;
-  --lg-tint:249 252 255;
-  --lg-edge:rgb(255 255 255 / .83);
-  --lg-shine:rgb(255 255 255 / .42);
-  --lg-focus:#2848cf;
+*{box-sizing:border-box}
+:root{--ink:#191a1c;--sub:#60636b;--line:#e7e7e5;--hot:#ff6027;--rust:#ac380e;--soft:#fff0e7;--green:#00694c;--pad:16px;background:#f4f4f2;color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;scroll-padding-bottom:118px}
+body{margin:auto;max-width:640px;padding:max(20px,env(safe-area-inset-top)) var(--pad) calc(115px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,8.5vw,36px);letter-spacing:-1.55px;line-height:1.13}h2{font-size:20px;letter-spacing:-.7px;line-height:1.22}p{margin:10px 0}
+small,label,.hint,aside{color:var(--sub);font-size:14px;line-height:1.45}
+.row,summary,.tabs,.actions,.days,.setrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row>*{min-width:0}
+button,select,input,textarea{font:inherit;border:0;border-radius:13px;color:inherit;min-width:0;min-height:46px;background:#f0f1f1;margin:0}
+button,select,summary{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font-weight:600;letter-spacing:-.25px;flex:1;padding:0 10px;font-size:15px}
+button:active{opacity:.78}button:disabled{opacity:.45}
+:focus-visible{outline:3px solid #3376e1;outline-offset:2px}
+input,select,textarea,.full{display:block;width:100%;margin:9px 0;padding:11px 12px;font-size:16px}
+input,textarea,select{background:#f5f5f4;border:1px solid #e6e6e5;color:var(--ink);font-weight:600}
+input{text-align:center;font-size:19px;scroll-margin-block:110px}
+input[type=date]{appearance:none;font-size:16px}textarea{min-height:84px;font-weight:400}
+.full{margin-top:13px;min-height:49px}.yes,.tabs button.yes{background:var(--ink);color:white}
+.link{flex:none;padding:0 3px;color:var(--rust);background:none}
+.top{margin-bottom:18px}.top button{width:46px;height:46px;border-radius:50%;background:white;flex:none;border:1px solid #e6e6e3}
+.top svg{display:block;margin:auto}#store{display:flex;align-items:center;gap:7px;margin-bottom:4px;font-size:12px;font-weight:550}
+#store:before{content:"";width:15px;height:10px;background:repeating-linear-gradient(90deg,var(--hot) 0 3px,transparent 3px 5px);transform:skewX(-20deg);margin-left:2px}
+#store.saved:before{background:#098866;border-radius:100%;width:7px;height:7px;transform:none}.error{color:#a72909}
+article,dialog{background:white;border:1px solid #e9e9e6;box-shadow:0 2px 4px #12182104;border-radius:21px;padding:17px;margin:12px 0}
+article>h2{margin-bottom:10px}summary{min-height:46px;list-style:none;font-size:15px;font-weight:550}summary::-webkit-details-marker{display:none}
+summary:after{content:'';border:solid #777a81;border-width:0 1.8px 1.8px 0;width:8px;height:8px;transform:rotate(45deg);margin:0 4px 4px 0;flex:none}
+details[open]>summary:after{transform:rotate(225deg);margin-top:8px}summary div{flex:1}summary small{display:block;margin-top:3px;font-weight:400}summary i{font:700 14px Arial;display:grid;place-items:center;flex:none;background:#f2f2ef;width:38px;height:38px;border-radius:12px;margin-right:3px}
+details[open]>summary i{background:var(--ink);color:white}details[open] .short{display:none}
+header{background:#19191c;color:white;border-radius:23px;padding:17px;isolation:isolate;position:relative;overflow:hidden;margin-bottom:12px}
+header .terrain{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+header small{display:block;color:#ececed;font-size:13px}
+header .row>div:first-child small:first-child{font-size:10px;letter-spacing:1.7px;font-weight:700;color:#d4d3d5}
+header select{color:white;appearance:none;background:transparent;border:none;margin:0;padding:0 24px 0 0;font-size:27px;font-weight:700;letter-spacing:-.9px;min-height:44px;width:auto;max-width:100%;text-overflow:ellipsis}
+header option{background:white;color:var(--ink)}.pick{position:relative;width:fit-content;max-width:100%}.pick:after{content:'';position:absolute;right:5px;top:15px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);width:8px;height:8px;pointer-events:none}
+#ring{width:70px;height:70px;border-radius:50%;padding:5px;background:conic-gradient(white var(--p,0%),#ffffff4d 0);margin-right:4px;box-shadow:0 0 0 1px #ffffff44;flex:none}#ring b{display:grid;place-items:center;height:100%;border-radius:50%;background:#1b1919;font-size:16px}
+.days,.tabs{gap:4px;background:#e6e7e6;border-radius:15px;padding:4px;margin:13px 0}
+.days{background:#0e0e10bb;margin:15px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(57px,1fr));border:1px solid #ffffff24}
+.days button,.tabs button{background:transparent;font-size:14px;min-height:44px;padding:0 4px;border-radius:11px}
+.days button.on{background:white;color:#1c1c1c}
+main>.row+article{margin-top:5px}
+.past{padding:11px 13px;background:#f0f8f4;border-radius:14px;margin:12px 0 0;font-size:13px;color:#315d4a}
+.past b{font-size:19px;letter-spacing:-.45px;color:#13251e}.past small{display:block;font-size:12px}.past strong{color:var(--green)}.past p{margin:5px 0 0}.past.bad,.past.bad strong{background:#fff1e9;color:#a23a10}
+.past.neutral,.neutral{background:#f2f3f5;color:#535862}
+.past+details summary,aside summary{color:#595d65;font-size:14px;font-weight:500}aside summary{margin-bottom:-7px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:8px;margin-top:12px}.grid label{font-size:13px;font-weight:550}.grid input{margin:5px 0 0}
+.split{display:block;margin:auto;font-size:14px}.setrow{display:grid;grid-template-columns:22px 1fr 1fr 44px;text-align:center;margin:5px 0}.setrow input{margin:0}.setresult{display:block;font-size:15px}
+.actions button{font-size:15px;min-height:48px}.actions .selected,summary i.selected{background:#00724e;color:white}.actions .bad,summary i.bad{background:#b53d11;color:white}
+.list{padding:12px 0;border-bottom:1px solid var(--line)}.list b{display:block;margin-bottom:3px}.list:last-child{border:0}.list em{font-size:13px;color:var(--green);font-style:normal}.list .fail{color:var(--rust)}
+nav{position:fixed;z-index:5;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(600px,calc(100% - 20px));display:flex;background:white;border-radius:26px;box-shadow:0 6px 26px #2323271c,0 1px 5px #2323270c;padding:6px;border:1px solid #ffffffaa}
+nav button{padding:6px 0;background:none;color:#595c63;font-size:clamp(9px,2.7vw,12px);border-radius:19px;font-weight:550}
+nav svg{display:block;margin:0 auto 4px}.active{color:#fff;background:#1a1b1d}.active svg{color:#ff804f}
+dialog{margin:auto;width:min(92%,460px);color:inherit;max-height:88dvh;padding:22px}dialog::backdrop{background:#10111170}
+@supports ((-webkit-backdrop-filter:blur(20px)) or (backdrop-filter:blur(20px))){
+ [data-liquid=on] :is(nav,dialog){background:#ffffffed;-webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%)}
 }
-@media (prefers-color-scheme:dark) {
-  [data-liquid="on"]:not([data-lg-theme="light"]) {
-    --lg-ink:#fafbff; --lg-solid:#1b2233; --lg-tint:13 20 38;
-    --lg-edge:rgb(255 255 255 / .26); --lg-shine:rgb(255 255 255 / .12); --lg-focus:#b1d5ff;
-  }
-}
-[data-liquid="on"][data-lg-theme="dark"] {
-  --lg-ink:#fafbff; --lg-solid:#1b2233; --lg-tint:13 20 38;
-  --lg-edge:rgb(255 255 255 / .26); --lg-shine:rgb(255 255 255 / .12); --lg-focus:#b1d5ff;
-}
-[data-liquid="on"] [data-lg-canvas] {
-  background:radial-gradient(ellipse at 12% 10%,#83cfff66,transparent 58%),
-    radial-gradient(ellipse at 90% 78%,#ab8aff66,transparent 62%),var(--lg-solid);
-}
-[data-liquid="on"] [data-glass] {
-  --lg-opacity:.66;
-  --lg-round:26px;
-  color:var(--lg-ink);
-  background:var(--lg-solid);
-  border-radius:var(--lg-radius,var(--lg-round));
-  box-shadow:inset 0 0 0 1px var(--lg-edge),inset 0 2px 3px var(--lg-shine),
-    inset 0 -2px 4px #253c6812,0 1px 2px #15264a0d,0 12px 32px #1423541c;
-}
-[data-liquid="on"] [data-glass="sheet"] { --lg-opacity:.88; --lg-round:30px }
-[data-liquid="on"] [data-glass="bar"] { --lg-opacity:.74; --lg-round:999px }
-[data-liquid="on"] [data-glass="control"] { --lg-round:999px; min-height:44px; min-width:44px }
-@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  [data-liquid="on"]:not([data-lg-solid]) [data-glass] {
-    background:linear-gradient(128deg,var(--lg-shine),transparent 30%,transparent 72%,var(--lg-shine)),
-      rgb(var(--lg-tint) / var(--lg-opacity));
-    -webkit-backdrop-filter:blur(var(--lg-blur,19px)) saturate(155%);
-    backdrop-filter:blur(var(--lg-blur,19px)) saturate(155%);
-  }
-}
-[data-liquid="on"] :is([data-glass], [data-glass] *):focus-visible {
-  outline:3px solid var(--lg-focus); outline-offset:3px;
-}
-@media (prefers-reduced-motion:no-preference) {
-  [data-liquid="on"] [data-glass="control"]:enabled {transition:scale .16s ease}
-  [data-liquid="on"] [data-glass="control"]:enabled:active {scale:.96}
-}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active),print {
-  [data-liquid="on"]:not([data-lg-solid]) [data-glass], [data-liquid="on"][data-lg-solid] [data-glass] {
-    background:var(--lg-solid); -webkit-backdrop-filter:none; backdrop-filter:none;
-    box-shadow:none; outline:1px solid currentColor;
-  }
-}
-/* Светлая тема дневника */
-html[data-liquid=on]{background:#e8efff;scroll-padding-bottom:116px}
-[data-liquid=on] body{background:none;isolation:isolate;padding-bottom:calc(118px + env(safe-area-inset-bottom))}
-[data-liquid=on] body::before{
- content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
- background:
- radial-gradient(ellipse 66% 45% at 102% 7%,#abdeff 0%,transparent 94%),
- radial-gradient(ellipse 83% 54% at 0% 40%,#dcdbff 12%,transparent 82%),
- radial-gradient(ellipse 105% 65% at 108% 28%,transparent 44%,#ffffff9c 45%,#88c2fa 46%,#bac9ff 60%,transparent 71%),
- radial-gradient(ellipse 108% 62% at 10% 112%,#a7dfff,#ccdeff 50%,#f6fbff 51%,transparent 52%),
- linear-gradient(140deg,#f6faff 5%,#ccdafa 43%,#e9eaff 65%,#f6e1f3)
-}
-[data-liquid=on] .top{padding:0 3px}
-[data-liquid=on] .top button{color:#362990}
-[data-liquid=on] #store{color:#3c4b6c;font-size:12px;font-weight:600;letter-spacing:.15px}
-[data-liquid=on] #store.saved{color:#075645}
-[data-liquid=on] #store.error{color:#8f2d13}
-[data-liquid=on] #store.saved::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#008668;margin-right:6px}
-[data-liquid=on] header[data-glass]{
- --lg-ink:white;--lg-solid:#292563;--lg-tint:34 28 120;--lg-opacity:.78;
- --lg-edge:#ffffff8c;--lg-shine:#ffffff24;--lg-focus:#fff;
- margin:14px 0 11px;padding:17px 18px;--lg-radius:29px
-}
-[data-liquid=on] header::before{
- inset:0;transform:none;width:auto;height:auto;pointer-events:none;
- background:radial-gradient(ellipse 46% 92% at 92% 91%,transparent 52%,#85edff80 53%,#b1ceff22 56%,transparent 66%),
- radial-gradient(ellipse 64% 125% at 94% 95%,transparent 57%,#c2efff9c 58%,#83a8ff63 61%,#8d80fa77 68%,#cee4ff80 69%,transparent 70%),
- linear-gradient(120deg,#15154799,transparent 71%)
-}
-[data-liquid=on] header small{color:#f0f3ff}
-[data-liquid=on] header .row>div>small:first-child{font-size:11px;letter-spacing:1.55px;font-weight:600}
-[data-liquid=on] header select{font-size:26px;letter-spacing:-.7px;min-height:44px;margin:0;width:100%;text-overflow:ellipsis}
-[data-liquid=on] header .row{gap:20px}
-[data-liquid=on] #ring{height:74px;width:74px;box-shadow:0 0 0 1px #ffffff57,0 6px 18px #131c6038,inset 0 1px 3px white}
-[data-liquid=on] #ring b{width:63px;line-height:63px;background:#282463dc;box-shadow:inset 0 1px 4px #06052566}
-[data-liquid=on] .days{padding:4px;background:#10114560;border-radius:25px;box-shadow:inset 0 1px 3px #0f124366;gap:2px}
-[data-liquid=on] .days button{border:0;background:transparent;border-radius:23px}
-[data-liquid=on] .days .on{background:linear-gradient(115deg,#fff,#e4e9ff);box-shadow:0 3px 8px #11134a40,inset 0 1px 2px white}
-[data-liquid=on] #app>article:has(>details[open]),[data-liquid=on] article[data-glass]{--lg-opacity:.72;--lg-blur:15px;box-shadow:inset 0 0 0 1px #ffffffd9,inset 0 2px 6px #fff9,0 6px 24px #30357012,0 1px 3px #1c265915}
-[data-liquid=on] article{margin:10px 0}
-[data-liquid=on] main>.row{padding-inline:3px}
-[data-liquid=on] main>.row+article{margin-top:4px}
-[data-liquid=on] .link{color:#3525a3}
-[data-liquid=on] :is(main,dialog) :is(small,label,aside,.hint){color:#475675}
-[data-liquid=on] .list{border-color:#6570a52e}
-[data-liquid=on] .list em{color:#075d48}
-[data-liquid=on] .list .fail{color:#90340c}
-[data-liquid=on] summary i{border-radius:50%;background:linear-gradient(145deg,#fff,#d5ddff);box-shadow:inset 0 0 0 1px #fff9,0 3px 7px #37397f17;color:#4232b4}
-[data-liquid=on] summary i.selected{background:#087154;color:white}
-[data-liquid=on] summary i.bad{background:#ffe5c7;color:#853908}
-[data-liquid=on] .past{background:#d7f4e9e6;color:#0c5d48;border-radius:17px}
-[data-liquid=on] .past.bad{background:#ffead6;color:#843701}
-[data-liquid=on] main .past small{color:inherit}
-[data-liquid=on] :is(input,textarea,article select){background:#ffffffdb;box-shadow:inset 0 1px 4px #48568b0e;border:1px solid #5569a248}
-[data-liquid=on] :is(.actions button,.tabs button,.full){border-radius:24px}
-[data-liquid=on] :is(.actions button,.tabs button,.full):not(.yes,.selected,.bad){background:#e1e6f4;color:#263553}
-[data-liquid=on] .yes{background:linear-gradient(135deg,#5947dc,#4134b8);color:#fff;box-shadow:inset 0 1px 1px #ffffff66,0 4px 10px #453cb425}
-[data-liquid=on] .actions .selected{background:#086a50}
-[data-liquid=on] aside summary{min-height:44px}
-[data-liquid=on] .line{background:#ffffff91;border-radius:15px;padding:6px}
-[data-liquid=on] nav[data-glass]{--lg-opacity:.83;--lg-blur:23px;--lg-radius:31px;bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100% - 20px),580px);padding:6px;border:0}
-[data-liquid=on] nav button{border-radius:25px;color:#434f6b;letter-spacing:-.2px;font-size:clamp(9px,2.65vw,12px);min-width:0}
-[data-liquid=on] nav .active{color:#3422ad;background:linear-gradient(145deg,#fff,#dce1ff);box-shadow:inset 0 1px 2px white,0 2px 6px #2b32822b}
-[data-liquid=on] dialog{--lg-opacity:.93;max-height:88dvh}
-[data-liquid=on] dialog::backdrop{background:#19234862}
-[data-liquid=on] .tabs button{font-size:13px}
-@media (prefers-reduced-motion:no-preference){
- [data-liquid=on] :is(nav,.days,.tabs,.actions) button{transition:transform .16s ease,box-shadow .16s ease}
-}
-@media (prefers-reduced-motion:reduce){[data-liquid=on] button:active{transform:none}}
-@media(max-width:365px){[data-liquid=on] nav[data-glass]{width:calc(100% - 8px);padding:5px 2px}[data-liquid=on] header[data-glass]{padding:14px}[data-liquid=on] .days button{font-size:12px}}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){[data-liquid=on] body::before,[data-liquid=on] header::before{display:none}}
-[data-liquid=on] #app header small{color:#f9faff;text-shadow:0 1px 3px #20184d}
-[data-liquid=on] main header .row>div:first-child{max-width:70%}
-[data-liquid=on] #app .past.neutral{background:#e8edf7;color:#364667}
-[data-liquid=on] #app .list .neutral{color:#475675}
-[data-liquid=on] .tabs button[aria-pressed=true]{color:white}
-[data-liquid=on] .history-note{white-space:pre-wrap;line-height:1.55}
-[data-liquid=on] article .list b{margin-bottom:4px}
-[data-liquid=on] .line{min-height:100px}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){[data-liquid=on] :is(nav,dialog){background:white;backdrop-filter:none;-webkit-backdrop-filter:none}}
+#notice{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:8;width:min(90%,420px);pointer-events:none;padding:13px;background:var(--ink);color:white;border-radius:15px}
+.spark{border-top:1px solid var(--line);margin-top:17px;padding-top:12px}
+.plot .row{align-items:baseline}.plot .read{font-weight:700;font-size:29px;letter-spacing:-1.1px}.plot .read span{font-size:16px;letter-spacing:0}.plot small{font-size:13px}
+.spark .read{font-size:20px}.plot .delta{font-size:13px;font-weight:600;background:#f4f4f3;padding:4px 7px;border-radius:8px}
+.plot svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair;margin:9px 0 3px;overflow:visible}
+.plot .info{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:#555861;min-height:22px}
+.info b{font-size:12px;color:var(--green)}.info .fail{color:var(--rust)}
+.plot .scale{display:flex;justify-content:space-between;font-size:12px;color:#63666a;padding-left:13%;margin-bottom:9px}
+.plot .axis{font-size:12px;fill:#65666c;font-weight:500}
+ .formula{display:flex;justify-content:center;align-items:center;gap:7px;min-height:28px}
+.formula b{font-size:16px;letter-spacing:-.3px}.formula span{color:#ff915c}
+.thresholds{padding:0;overflow:hidden}.thresholds table{border-collapse:collapse;table-layout:fixed;width:100%}
+.thresholds th,.thresholds td{font-weight:550;font-size:15px;text-align:center;border-bottom:1px solid var(--line);padding:11px 2px;height:46px}
+.thresholds th:first-child{text-align:left;padding-left:14px;width:42%;font-size:14px;line-height:1.22}
+.thresholds thead th{background:#e8e9e7;font-size:14px;padding:0}
+.thresholds thead button{padding:0;width:100%;background:none}
+.thresholds tbody td{font-weight:650}.thresholds .chosen{background:var(--soft);color:var(--rust)}
+.thresholds thead .chosen{background:#ffd9c5}
+.thresholds tr:last-child>*{border-bottom:0}
+.thresholds .exception{text-align:left;font-size:14px;font-weight:500;padding:10px;color:#494c53}
+.thresholds .dash{color:#96989c;font-weight:400}
+.warm-head{padding:15px 14px 12px}.warm-head h2{margin:0 0 3px}
+#steps b{font-size:17px}.scheme{padding:8px 0;border-bottom:1px solid var(--line)}.scheme:last-child{border:none}
+@media(max-width:365px){:root{--pad:10px}article,header{padding:12px}h2{font-size:18px}.thresholds th:first-child{padding-left:9px;font-size:13px}.thresholds td,.thresholds thead button{font-size:14px}.days button,.tabs button{font-size:13px}.formula b{font-size:21px}nav{width:calc(100% - 8px);padding:5px 2px}.plot .axis{font-size:14px}.grid label{font-size:12px}.actions button{padding:0 5px}}
+@media(min-width:650px){body{padding-top:36px}.plot svg{max-height:260px}.spark svg{max-height:155px}.thresholds td,.thresholds th:first-child{font-size:16px}}
 
-.spark{background:#ffffffb8;border-radius:16px;padding:10px 12px;margin:9px 0}
-.spark svg{display:block;width:100%;margin:4px auto}
-.spark small,.spark b{font-size:12px}
-.setrow{display:grid;grid-template-columns:24px 1fr 1fr 44px;gap:6px;align-items:center;text-align:center;margin:6px 0}
-.setrow input{margin:0}.setresult{display:block;font-size:15px;line-height:1.55}
-.short .setresult{display:inline}.short .setresult:not(:first-child){display:none}
-.next[hidden]{display:none}.next{display:block;margin:12px 0 0}.next select{margin:5px 0 0}
-.split{display:block;margin:auto}.split,.setrow+.row button{font-size:13px}
-.actions{margin-top:5px}
+.thresholds .scheme-row>*{background:#28282b;color:white;padding-block:6px;border:0}
+.thresholds thead th{background:#19191c;color:#fff}
+.thresholds thead .chosen{background:#ff692c;color:#151518}
+.thresholds thead button{font-size:17px}
+.thresholds tbody th,.thresholds tbody td{height:42px;padding-block:8px}
+.thresholds tbody th:first-child{padding-right:7px}
+.thresholds .scheme-row th:first-child{color:#e1e1e1}
+.thresholds .exception{font-size:13px}
+.plot .scale{margin-left:0;padding:0;position:relative;height:18px}
+.plot .scale span{position:absolute;white-space:nowrap}
+.plot .scale span:nth-child(2):not(:last-child){transform:translateX(-50%)}
+.plot .scale span:last-child:not(:first-child){transform:translateX(-100%)}
+@media(min-width:650px){.plot svg{max-height:none}.spark svg{max-height:none}.plot{max-width:470px;margin-inline:auto}}
 </style>
 <div id="notice" role="status" hidden></div>
 <div class="row top"><div><small id="store"></small><h1></h1></div><button data-glass="control" onclick="backup()" aria-label="Данные и резервная копия"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/><g fill="white"><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></g></svg></button></div>
@@ -163,7 +106,7 @@ const today=()=>{let d=new Date();return new Date(+d-d.getTimezoneOffset()*60000
 const date=d=>esc(d.split('-').reverse().join('.'));
 const uid=()=>crypto.randomUUID();
 const titles=['Тренировка','Прогресс','Программы','История','Разминка'];
-const paths=['M3 12h4l3-9 4 18 3-9h4','M4 20V10m8 10V4m8 16v-7','M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3ZM12 6v16','M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v6l4 2','M12 2C14 9 5 10 8 5C-3 23 25 28 19 10L16 13Q17 6 12 2Z'];
+const paths=['M3 12h4l3-9 4 18 3-9h4','M4 20V10m8 10V4m8 16v-7','M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3ZM12 6v16','M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v6l4 2','M12 22c5 0 8-3.5 8-8 0-3-1-5-3-7 0 2-1 3-2 4 0-4-1-6-5-9 1 5-6 7-6 13 0 4 3 7 8 7Zm0 0c-4-1-4-5 0-8 0 2 4 3 2 7'];
 const initial={version:1,programs:[['2 дня',[[['Пресс со штангой','4×12'],['Присед','4×12'],['Мёртвая тяга','4×12'],['Выпады','4×15'],['Икры','4×12'],['Жим','4×8'],['Жим гантелей','4×12'],['Протяжка','4×12'],['Тяга нижнего блока','4×12']],[['Пресс','4×max'],['Подтягивания','4×8'],['Тяга верхнего блока','4×8'],['Гипер','4×20'],['Молотки','4×10'],['Жим узким','4×10']]]]],sessions:[],measures:[],drafts:{}};
 const defaults=structuredClone(initial.programs);
 let db=initial,raw=null,locked=false,tab=0,p=0,d=0,metric='Вес',exercise='',timer;
@@ -202,7 +145,7 @@ $('#file').onchange=async e=>{
  if(!save()){db=prev;return}modal.close();show(0);notify('Данные загружены')
  }catch{notify('Нужен JSON из этого дневника')}
 };
-function show(i){if(i===3)historyDay=0;tab=i;status();$('h1').textContent=titles[i];$('nav').innerHTML=titles.map((t,j)=>`<button class="${i===j?'active':''}" onclick="show(${j})"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[j]}"/></svg>${t}</button>`).join('');[train,progress,programs,historyPage,warmup][i]();scrollTo(0,0)}
+function show(i){plotId=0;if(i===3)historyDay=0;tab=i;status();$('h1').textContent=titles[i];$('nav').innerHTML=titles.map((t,j)=>`<button aria-current="${i===j?'page':'false'}" class="${i===j?'active':''}" onclick="show(${j})"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[j]}"/></svg>${t}</button>`).join('');[train,progress,programs,historyPage,warmup][i]();scrollTo(0,0)}
 const sorted=()=>db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date));
 const aliases=new Map([['Т-образный','Т-образная тяга'],['Тяга верхнего','Тяга верхнего блока'],['Гипер','Гиперэкстензия'],['Трицепс для канат','Трицепс, канат']]);
 const canonical=n=>aliases.get(n)||n;
@@ -244,13 +187,69 @@ function combine(i){
  if(x.sets.some(t=>t[0]!==r[2]||t[1]!==r[3])&&!confirm('Заменить разные подходы одним значением для всех? Останется подход с максимальным весом.'))return;
  edit(i,6,{...x,sets:[]});renderInputs(i)
 }
-function mini(n){
- const data=series(canonical(n)).slice(-10);
- if(!data.length)return '';
- const values=data.map(x=>x[1]),lo=Math.min(...values),hi=Math.max(...values);
- const coords=values.map((v,i)=>[values.length===1?150:6+288*i/(values.length-1),lo===hi?25:43-36*(v-lo)/(hi-lo)]);
- const delta=values.at(-1)-values[0];
- return `<div class="spark"><div class="row"><small>Макс. вес · ${values.length} зан.</small><b>${values.length===1?'':(delta>0?'+':'')+delta.toLocaleString('ru')+' кг'}</b></div><svg viewBox="0 0 300 51" role="img" aria-label="Вес в килограммах по занятиям: ${values.join('; ')}"><path d="M5 25H295" stroke="#6677a533" stroke-dasharray="3 4"/><polyline points="${coords.join(' ')}" fill="none" stroke="#7685a7" stroke-width="2.2" stroke-linejoin="round"/>${coords.map(([x,y],j)=>`<circle cx="${x}" cy="${y}" r="4.5" stroke="white" stroke-width="1.5" fill="${['#71809c','#008866','#c4511b'][data[j][2]]}"><title>${date(data[j][0])} · ${values[j]} кг</title></circle>`).join('')}</svg><div class="row"><small>${date(data[0][0])} · ${values[0].toLocaleString('ru')} кг</small><small>${data.length>1?date(data.at(-1)[0])+' · '+values.at(-1).toLocaleString('ru')+' кг':''}</small></div></div>`
+const fmt=v=>v.toLocaleString('ru',{maximumFractionDigits:3});
+const pointDate=dt=>dt?date(dt):'Дата неизвестна';
+const pointState=v=>['Без отметки','✓ Сделал','× Не сделал'][v]||'';
+let plotId=0;
+function pointInfo([dt,v,status],unit){
+ return '<span>'+pointDate(dt)+'</span><b class="'+(status===2?'fail':'')+'">'+pointState(status)+'</b>'
+}
+function inspectPoint(svg,i){
+ const el=svg.closest('.plot'),nodes=svg.querySelectorAll('circle');
+ i=Math.min(nodes.length-1,Math.max(0,i));
+ const node=nodes[i],x=node.getAttribute('cx');
+ svg.querySelector('.guide').setAttribute('x1',x);svg.querySelector('.guide').setAttribute('x2',x);
+ nodes.forEach((n,j)=>n.setAttribute('r',j===i?5.4:svg.dataset.r));
+ el.querySelector('.amount').textContent=node.dataset.amount;
+ const change=el.querySelector('.delta');
+ if(change){
+  const diff=+node.dataset.value-Number(nodes[0].dataset.value);
+  change.textContent=i?(diff>0?'+':'')+fmt(diff)+' '+el.dataset.unit:'Старт';
+ }
+ el.querySelector('.caption').textContent=i===nodes.length-1?el.dataset.caption:'Выбрано';
+ el.querySelector('.info').innerHTML=pointInfo([node.dataset.date,0,Number(node.dataset.status)]);
+ svg.setAttribute('aria-valuenow',i+1);svg.setAttribute('aria-valuetext',node.querySelector('title').textContent);
+}
+function pickPoint(svg,e){
+ const x=(e.clientX-svg.getBoundingClientRect().left)/svg.getBoundingClientRect().width;
+ const points=[...svg.querySelectorAll('circle')];
+ const dist=node=>Math.abs(x*320-Number(node.getAttribute('cx')));
+ inspectPoint(svg,points.reduce((best,n,j)=>dist(n)<dist(points[best])?j:best,0))
+}
+function keyPoint(svg,e){
+ if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ e.preventDefault();inspectPoint(svg,e.key==='Home'?0:e.key==='End'?Infinity:+svg.getAttribute('aria-valuenow')+(e.key==='ArrowLeft'?-2:0))
+}
+function plot(points,unit,compact=false){
+ const id='fill'+(++plotId),size=points.length,last=points.at(-1),delta=last[1]-points[0][1];
+ const values=points.map(a=>a[1]),lo=Math.min(...values),hi=Math.max(...values);
+ const step=hi===lo?Math.max(1,Math.round(hi*.04)):Math.ceil((hi-lo)*50)/100;
+ const min=hi===lo?Math.max(0,lo-step):lo,max=min+2*step;
+ const H=compact?88:148,R=size>20?2.7:4;
+ const times=points.map(v=>Date.parse(v[0]));
+ const dated=times.every((t,i)=>Number.isFinite(t)&&(!i||t>times[i-1]));
+ const xpos=i=>size===1?178:44+269*(dated?(times[i]-times[0])/(times.at(-1)-times[0]):i/(size-1));
+ const coords=values.map((v,i)=>[xpos(i),10+H*(max-v)/(max-min)]);
+ const path='M'+coords.map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join(' L');
+ const title=([dt,v,status])=>pointDate(dt)+' · '+fmt(v)+' '+unit+' '+pointState(status);
+ const stamp=dt=>dt?new Date(dt+'T12:00:00').toLocaleDateString('ru',{day:'numeric',month:'short'}):'—';
+ return `<div class="plot ${compact?'spark':''}" data-unit="${unit}" data-caption="${compact?'Макс. вес':'Последнее значение'}">
+ <div class="row"><small class="caption">${compact?'Макс. вес':'Последнее значение'}</small><small>${size>1?(last[2]===undefined?'Замеров':'Тренировок')+' · '+size:'Первый результат'}</small></div>
+ <div class="row"><div class="read"><strong class="amount">${fmt(last[1])}</strong> <span>${unit}</span></div>${size>1?`<span class="delta" title="Изменение от первой точки">${delta>0?'+':''}${fmt(delta)} ${unit}</span>`:''}</div>
+ <div class="info" aria-live="polite">${pointInfo(last)}</div>
+ <svg viewBox="0 0 320 ${H+20}" tabindex="0" role="slider" aria-label="Выбрать точку на графике" aria-valuemin="1" aria-valuemax="${size}" aria-valuenow="${size}" aria-valuetext="${title(last)}" data-r="${R}" onpointerdown="pickPoint(this,event)" onpointermove="if(event.buttons)pickPoint(this,event)" onkeydown="keyPoint(this,event)">
+ <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ff762e" stop-opacity=".25"/><stop offset="1" stop-color="#ff762e" stop-opacity=".01"/></linearGradient></defs>
+ ${[max,min+step,min].map((v,i)=>`<text class="axis" x="0" y="${14+H*i/2}">${fmt(v)}</text><path d="M44 ${10+H*i/2}h269" stroke="#dededc" stroke-dasharray="3 4"/>`).join('')}
+ <path fill="url(#${id})" d="${path} L313 ${H+10} H44 Z"/>
+ <path fill="none" stroke="#ed581b" stroke-width="2.6" d="${path}" stroke-linejoin="round" stroke-linecap="round"/>
+ <line class="guide" stroke="#27292e" stroke-opacity=".48" x1="${coords.at(-1)[0]}" x2="${coords.at(-1)[0]}" y1="4" y2="${H+13}" stroke-dasharray="3 3"/>
+ ${coords.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" data-date="${esc(points[i][0])}" data-value="${values[i]}" data-amount="${fmt(values[i])}" data-status="${points[i][2]??-1}" r="${i===size-1?5.4:R}" fill="${['#777b83','#007759','#be4016'][points[i][2]]||'#ed581b'}" stroke="#fff" stroke-width="1.5"><title>${title(points[i])}</title></circle>`).join('')}</svg>
+ <div class="scale">${[...new Set([0,Math.floor(size/2),size-1])].filter(i=>i===0||i===size-1||xpos(i)>135&&xpos(i)<218).map(i=>'<span style="left:'+xpos(i)/3.2+'%">'+stamp(points[i][0])+'</span>').join('')}</div></div>`
+}
+function mini(n){const data=series(canonical(n)).slice(-10);return data.length?plot(data,'кг',true):''}
+function graph(points,unit){
+ if(!points.length)return '<p class="hint">Пока нет значений для графика</p>';
+ return plot(points,unit)+`<details><summary>Все значения</summary>${points.slice().reverse().map(([dt,v,status])=>`<div class="row list"><small>${pointDate(dt)}</small><b>${fmt(v)} ${unit} ${pointState(status)}</b></div>`).join('')}</details>`
 }
 const slot=()=>p+'-'+d;
 let draft;
@@ -260,13 +259,13 @@ function train(){
  draft=db.drafts[slot()]||{date:today(),rows:rows.map(([n,plan])=>{
  const last=attempts(n)[0]?.[1],m=plan.match(/^(\d+)[х×x](\d+|max)/i);
  return [n,last?.[1]||m?.[1]||'',last?.[2]||m?.[2]||'',last?.[3]||'','',0,{sets:structuredClone(last?.[6]?.sets||[])}]})};
- app.innerHTML=`<header data-glass="widget"><div class="row"><div style="min-width:0;flex:1"><small>ПРОГРАММА</small><select aria-label="Программа" onchange="switchDay(+this.value,0)">${db.programs.map(([n],i)=>`<option value="${i}" ${i===p?'selected':''}>${esc(n)}</option>`).join('')}</select><small>${date(draft.date)} · <span id="counter"></span></small></div><div id="ring"><b></b></div></div><div class="days">${days.map((_,j)=>`<button class="${j===d?'on':''}" onclick="switchDay(p,${j})">День ${j+1}</button>`).join('')}</div></header>
- <div class="row"><h2>Упражнения</h2><button class="link" onclick="finish()">Завершить ✓</button></div>
+ app.innerHTML=`<header><svg class="terrain" aria-hidden="true" viewBox="0 0 360 170" preserveAspectRatio="none"><defs><linearGradient id="stripes"><stop stop-color="#ff4c11" stop-opacity="0"/><stop offset=".45" stop-color="#ff4e10"/><stop offset="1" stop-color="#ff9953"/></linearGradient></defs><g stroke="url(#stripes)" fill="none">${Array.from({length:38},(_,k)=>`<path stroke-width="${1+k/42}" d="M${85+k*3} 186 C${235+k*3} ${90-k*4} ${140+k*4} ${35-k*4} 385 ${-40+k*4}"/>`).join('')}</g></svg><div class="row"><div style="min-width:0;flex:1"><small>ПРОГРАММА</small><div class="pick"><select aria-label="Программа" onchange="switchDay(+this.value,0)">${db.programs.map(([n],i)=>`<option value="${i}" ${i===p?'selected':''}>${esc(n)}</option>`).join('')}</select></div><small>${date(draft.date)} · <span id="counter"></span></small></div><div id="ring"><b></b></div></div><div class="days">${days.map((_,j)=>`<button class="${j===d?'on':''}" onclick="switchDay(p,${j})">День ${j+1}</button>`).join('')}</div></header>
+ <div class="row"><h2>Упражнения</h2><button class="link" onclick="finish()">Завершить</button></div>
  ${!db.sessions.length?'<button class="full" onclick="backup()">Загрузить свою историю ↓</button>':''}
  ${rows.map(([n,plan],i)=>{
  const r=draft.rows[i],past=attempts(n).slice(0,2);
  return `<article data-glass="widget"><details ${i===0?'open':''}><summary><i></i><div><h2>${esc(n)}</h2><small>План · ${esc(plan)||'Свободный'}</small><small class="short"></small></div></summary>
- ${past.map(([dt,v],j)=>{let diff=(Date.parse(draft.date)-Date.parse(dt))/86400000;let info=`<div class="past ${v[5]===2?'bad':v[5]===0?'neutral':''}"><div class="row"><span>${date(dt)}</span><strong>${['Без отметки','✓ Сделал','× Не сделал'][v[5]]}</strong></div><b>${result(v)}</b>${diff>=0?'<small>Прошло дней · '+diff+'</small>':''}${v[4]?'<p>'+esc(v[4])+'</p>':''}</div>`;return j?'<details><summary>Предпоследний результат</summary>'+info+'</details>':info}).join('')||'<p class="hint">Нет прошлых результатов</p>'}
+ ${past.map(([dt,v],j)=>{let diff=(Date.parse(draft.date)-Date.parse(dt))/86400000;let info=`<div class="past ${v[5]===2?'bad':v[5]===0?'neutral':''}"><div class="row"><span>${date(dt)}</span><strong>${['Без отметки','✓ Сделал','× Не сделал'][v[5]]}</strong></div><b>${result(v)}</b>${diff>=0?'<small>'+(diff===0?'Сегодня':diff===1?'Вчера':'Дней назад · '+diff)+'</small>':''}${v[4]?'<p>'+esc(v[4])+'</p>':''}</div>`;return j?'<details><summary>Предпоследний результат</summary>'+info+'</details>':info}).join('')||'<p class="hint">Нет прошлых результатов</p>'}
  <div id="fields${i}"></div>
  <div class="row actions"><button onclick="mark(${i},1)">✓ Сделал</button><button onclick="mark(${i},2)">× Не сделал</button></div>
  ${mini(n)}<aside><details ${r[4]?'open':''}><summary>Примечание</summary><textarea aria-label="Примечание" oninput="edit(${i},4,this.value)">${esc(r[4])}</textarea></details></aside></details></article>`
@@ -311,17 +310,11 @@ function historyPage(){
  app.innerHTML+=records.map((s,i)=>`<article data-glass="widget"><details ${i?'':'open'}><summary><div><h2>${date(s.date)}</h2><small>${esc(s.name)} · Упражнений ${s.rows.length}</small></div></summary>${s.rows.map(r=>`<div class="list"><b>${esc(r[0])}</b><div class="row"><span>${result(r)}</span><em class="${r[5]===2?'fail':r[5]===0?'neutral':''}">${['Без отметки','✓ Сделал','× Не сделал'][r[5]]}</em></div><small>${esc(r[4])}</small></div>`).join('')}</details></article>`).join('')||'<article data-glass="widget"><h2>Пока нет записей</h2><p>Заверши тренировку или загрузи копию дневника.</p></article>';
  app.innerHTML+=(historyDay===1?'':dayTwoNotes())+(historyDay===2?'':oldHistory())+'<button class="full" onclick="backup()">Импорт и резервная копия</button>'
 }
-function graph(points,unit){
- if(!points.length)return '<p class="hint">Пока нет значений для графика</p>';
- const vals=points.map(a=>a[1]),min=Math.min(...vals),max=Math.max(...vals),last=points.at(-1),delta=last[1]-points[0][1];
- const xy=points.map((a,i)=>[9+i*302/Math.max(1,points.length-1),max===min?55:96-(a[1]-min)*82/(max-min)]);
- return `<div class="row"><h2>${last[1].toLocaleString('ru')} ${unit}</h2><small>${points.length>1?(delta>0?'+':'')+delta.toLocaleString('ru')+' '+unit:'Первый результат'}</small></div><svg viewBox="0 0 320 110" class="line"><path stroke="#e7e9f4" d="M5 14H315M5 55H315M5 96H315"/><polyline points="${xy.join(' ')}" fill="none" stroke="#6555dd" stroke-width="3" stroke-linejoin="round"/>${xy.map(([x,y],j)=>`<circle cx="${x}" cy="${y}" r="4" stroke="white" fill="${points[j][2]===0?'#8891a2':points[j][2]===2?'#c4511b':points[j][2]===1?'#008866':'#5144c4'}"/>`).join('')}</svg><div class="row"><small>${date(points[0][0])}</small><small>${date(last[0])}</small></div><details><summary>Все значения</summary>${points.slice().reverse().map(([dt,v,status])=>`<div class="row list"><small>${dt?date(dt):'Дата не указана'}</small><b>${v} ${unit} ${status===2?'· Не сделал':status===0?'· Без отметки':''}</b></div>`).join('')}</details>`
-}
 function progress(){
  const names=[...new Set(sorted().flatMap(s=>s.rows.map(r=>canonical(r[0]))))];
  if(!names.includes(exercise))exercise=names[0];
  const pts=db.measures.filter(m=>m[1]===metric).sort((a,b)=>a[0].localeCompare(b[0])).map(([dt,n,v])=>[dt,+v]);
- app.innerHTML=`<article data-glass="widget"><h2>Показатели тела</h2><div class="tabs">${['Вес','Бицепс'].map(m=>`<button class="${metric===m?'yes':''}" onclick="metric='${m}';progress()">${m}</button>`).join('')}</div>${graph(pts,metric==='Вес'?'кг':'см')}<button class="full yes" onclick="measure()">＋ Добавить замер</button>${db.archive&&metric==='Вес'?'<p class="hint">'+esc(db.archive.weight)+'</p>':''}</article><article data-glass="widget"><h2>Рабочий вес</h2>${names.length?`<select aria-label="Упражнение" onchange="exercise=this.value;progress()">${names.map(n=>`<option ${n===exercise?'selected':''}>${esc(n)}</option>`).join('')}</select>${weights(exercise)}`:'<p>Здесь появятся результаты завершённых тренировок.</p>'}</article>`
+ app.innerHTML=`<article data-glass="widget"><h2>Показатели тела</h2><div class="tabs">${['Вес','Бицепс'].map(m=>`<button class="${metric===m?'yes':''}" onclick="metric='${m}';progress()">${m}</button>`).join('')}</div>${graph(pts,metric==='Вес'?'кг':'см')}<button class="full yes" onclick="measure()">＋ Добавить замер</button>${db.archive&&metric==='Вес'?'<details><summary>Замеры без точной даты</summary><p class="hint">'+esc(db.archive.weight)+'</p></details>':''}</article><article data-glass="widget"><h2>Рабочий вес</h2>${names.length?`<select aria-label="Упражнение" onchange="exercise=this.value;progress()">${names.map(n=>`<option ${n===exercise?'selected':''}>${esc(n)}</option>`).join('')}</select>${weights(exercise)}`:'<p>Здесь появятся результаты завершённых тренировок.</p>'}</article>`
 }
 function measure(){
  popup(`<h2>${metric}, ${metric==='Вес'?'кг':'см'}</h2><input aria-label="Значение" id="value" inputmode="decimal" placeholder="0,0"><input aria-label="Дата" id="dt" type="date" value="${today()}"><button class="full yes" id="add">Сохранить</button>`);
@@ -337,11 +330,47 @@ function editDay(i,j){
  $('#apply').onclick=()=>{const name=pr?.[0]??$('#pname').value.trim(),rows=$('#plan').value.split('\n').filter(l=>l.trim()).map(l=>{let [x,...y]=l.split('|');return [x.trim(),y.join('|').trim()]});if(!name||!rows.length||rows.some(r=>!r[0])||new Set(rows.map(r=>r[0])).size!==rows.length)return notify('Введи название и разные упражнения');
  if(!pr)db.programs.push([name,[]]);db.programs[i][1][j]=rows;save();modal.close();programs()}
 }
+let repIndex=0;
+const reps=[12,10,8],ratios=[[80],[50,85],[50,70,85]];
+function pickReps(i){
+ repIndex=i;
+ document.querySelectorAll('[data-col]').forEach(el=>{
+  const on=Number(el.dataset.col)===i;el.classList.toggle('chosen',on);
+  const b=el.querySelector('button');if(b)b.setAttribute('aria-pressed',on)
+ });
+ 
+ $('.formula').innerHTML=ratios[i].map(v=>'<b>'+v+'%</b>').join('<span>→</span>');
+}
 function warmup(){
- app.innerHTML='<article data-glass="widget"><h2>Рабочий вес, кг</h2><input id="load" inputmode="decimal" aria-label="Рабочий вес" placeholder="Введи вес"><select aria-label="Снаряд" id="gear"><option>Штанга</option><option>Другой снаряд</option></select></article><div id="steps"></div>'+oldWarm();
- const refresh=()=>{let w=+$('#load').value.replace(',','.'),g=$('#gear').selectedIndex;
- $('#steps').innerHTML=[[12,[80],35,30],[10,[50,85],50,42.5],[8,[50,70,85],60,51]].map(([n,arr,a,b])=>`<article data-glass="widget"><div class="row"><h2>${n} повторений</h2><small>от ${g?b:a} кг</small></div>${arr.map(x=>`<div class="row list"><span>${x}%</span><b>${w>0?(w*x/100).toLocaleString('ru')+' кг':'—'}</b></div>`).join('')}${w>0&&w<(g?b:a)?'<small>Ниже порога разминки</small>':''}</article>`).join('')};
+ const rows=db.archive?.warm.slice(1)||[['Штанга','от 35 кг','от 50 кг','от 60 кг'],['Другой снаряд','от 30 кг','от 42,5 кг','от 51 кг']];
+ const labels=new Map([['Вес на штанге','Штанга'],['Вес на не штанге','Другой снаряд'],['Гантели на жиме до','Жим гантелей'],['Гантели молот','Молотки'],['Трицепс канат','Трицепс с канатом']]);
+ function tableRow([name,...vals],i){
+ const title=labels.get(name)||name;
+ const special=name==='Протяжка'||name==='Трицепс канат';
+ const cells=vals.map((v,j)=>{
+ const match=v.match(/[\d,]+/);
+ const prefix=name.endsWith(' до')?'до ':'';
+ return `<td data-col="${j}" aria-label="${esc(v||'Нет порога')}">${match?prefix+esc(match[0]):'<span class="dash">—</span>'}</td>`
+ }).join('');
+ return `<tr><th scope="row">${esc(title)}</th>${special?`<td class="exception" colspan="3">${name==='Протяжка'?'От половины веса':'До 35 кг · 15 повторов'}</td>`:cells}</tr>`
+ }
+ app.innerHTML=`<article class="thresholds"><div class="warm-head"><h2>Пороги из заметки</h2><small>От скольких кг начинать разминку</small></div>
+ <table aria-label="Пороги разминки в килограммах"><thead><tr><th scope="col">Упражнение</th>${reps.map((n,i)=>`<th scope="col" data-col="${i}"><button onclick="pickReps(${i})" aria-label="${n} повторений">${n}×</button></th>`).join('')}</tr></thead><tbody><tr class="scheme-row"><th scope="row">Разминка</th><td colspan="3"><div class="formula" aria-live="polite"></div></td></tr>${rows.map(tableRow).join('')}</tbody></table></article>
+ ${!db.archive?'<button class="full" onclick="backup()">Загрузить пороги из архива</button>':''}
+ <article><h2>Калькулятор разминки</h2><label>Рабочий вес, кг<input id="load" inputmode="decimal" placeholder="Например, 60"></label><select aria-label="Снаряд" id="gear"><option>Штанга</option><option>Другой снаряд</option></select><div id="steps"></div></article>
+ ${oldWarm()}`;
+ pickReps(repIndex);
+ const refresh=()=>{
+ const w=+$('#load').value.replace(',','.'),g=$('#gear').selectedIndex;
+ $('#steps').innerHTML=ratios.map((arr,i)=>{
+ const threshold=[[35,50,60],[30,42.5,51]][g][i];
+ return `<div class="scheme"><div class="row"><b>${reps[i]} повт.</b><small>от ${fmt(threshold)} кг</small></div>${arr.map(x=>`<div class="row list"><span>${x}%</span><b>${w>0&&Number.isFinite(w)?fmt(w*x/100)+' кг':'—'}</b></div>`).join('')}${w>0&&w<threshold?'<small>Ниже порога разминки</small>':''}</div>`
+ }).join('')};
  $('#load').oninput=$('#gear').onchange=refresh;refresh()
+}
+function oldWarm(){
+ if(!db.archive)return '';
+ return '<article><h2>Упражнения разминки</h2>'+db.archive.warmNote.split('\n').map(l=>'<div class="list">'+esc(l)+'</div>').join('')+'<details><summary>Исходные названия и пороги</summary>'+db.archive.warm.map(([name,...vals])=>'<p><b>'+esc(name)+'</b><br>'+esc(vals.map(x=>x||'—').join(' · '))+'</p>').join('')+'</details></article>'
 }
 function archiveOK(a){
  return a && tuple([a.weight,a.note,a.warmNote],3) && a.warm.every(r=>tuple(r,4)) &&
@@ -362,11 +391,7 @@ function series(n){
  return [...points,...rows]
 }
 function weights(n){
- return graph(series(n),'кг')+(series(n).length?'<p class="hint">Архив и новые записи. Для разных подходов показан максимальный вес. Зелёный — сделал, оранжевый — не сделал, серый — без отметки. Шаг графика — одна попытка.</p>':'')
-}
-function oldWarm(){
- if(!db.archive)return '';
- return '<article data-glass="widget"><h2>Пороги из заметки</h2><p class="hint">По числу повторений, с исходными пометками</p>'+db.archive.warm.slice(1).map(([name,...vals])=>`<div class="list"><b>${esc(name)}</b><div class="grid">${vals.map((v,i)=>`<div><small>${[12,10,8][i]} повт.</small><div>${esc(v)||'—'}</div></div>`).join('')}</div></div>`).join('')+'</article><article data-glass="widget"><h2>Упражнения разминки</h2><p style="white-space:pre-line">'+esc(db.archive.warmNote)+'</p></article>'
+ return graph(series(n),'кг')+(series(n).length?'<p class="hint">Одна точка — максимальный вес за занятие. Нажми на неё, чтобы увидеть результат.</p>':'')
 }
 function mergeArchive(o){
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);

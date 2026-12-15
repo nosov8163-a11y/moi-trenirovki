@@ -14,7 +14,7 @@ article{background:white;border-radius:21px;padding:17px;margin:12px 0;box-shado
 const $=q=>document.querySelector(q),app=$('#app'),modal=$('dialog'),key='moi-trenirovki:v1';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const today=()=>{let d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
-const date=d=>d.split('-').reverse().join('.');
+const date=d=>esc(d.split('-').reverse().join('.'));
 const uid=()=>crypto.randomUUID();
 const titles=['Тренировка','Прогресс','Программы','История','Разминка'];
 const paths=['M3 12h4l3-9 4 18 3-9h4','M4 20V10m8 10V4m8 16v-7','M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3ZM12 6v16','M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v6l4 2','M12 2C14 9 5 10 8 5C-3 23 25 28 19 10L16 13Q17 6 12 2Z'];
@@ -22,17 +22,19 @@ const initial={version:1,programs:[['2 дня',[[['Пресс со штанго�
 let db=initial,raw=null,locked=false,tab=0,p=0,d=0,metric='Вес',exercise='',timer;
 try{raw=localStorage.getItem(key);if(raw)db=JSON.parse(raw)}catch{locked=true}
 p=db.p||0;d=db.d||0;
-function notify(s){clearTimeout(timer);$('#notice').textContent=s;$('#notice').hidden=false;timer=setTimeout(()=>$('#notice').hidden=true,3600)}
+function notify(s){if(modal.open)modal.append($('#notice'));else document.body.prepend($('#notice'));clearTimeout(timer);$('#notice').textContent=s;$('#notice').hidden=false;timer=setTimeout(()=>$('#notice').hidden=true,3600)}
 function status(){$('#store').textContent=locked?'Не сохранено · скачайте копию':raw?'Сохранено на устройстве':'Мои тренировки';$('#store').className=locked?'error':raw?'saved':''}
 function save(){
  try{if(locked||localStorage.getItem(key)!==raw)throw Error();db.p=p;db.d=d;let next=JSON.stringify(db);localStorage.setItem(key,next);raw=next;status();return true}
  catch{locked=true;status();notify('Запись недоступна или открыта другая вкладка. Скачайте резервную копию.');return false}
 }
-function popup(html){modal.innerHTML=html+'<button class="full" onclick="modal.close()">Закрыть</button>';modal.showModal()}
+function popup(html){document.body.prepend($('#notice'));modal.innerHTML=html+'<button class="full" onclick="modal.close()">Закрыть</button>';modal.showModal()}
+modal.onclose=()=>document.body.prepend($('#notice'));
 function backup(){popup(`<h2>Мои данные</h2><p>Записи хранятся только в этом браузере. Перед очисткой данных или сменой устройства скачайте копию.</p><p>${db.sessions.length} тренировок · ${db.measures.length} замеров</p><button class="full yes" onclick="download()">Скачать копию JSON</button><button class="full" onclick="$('#file').click()">Загрузить из файла</button><small>Загрузка добавит результаты. Для замены программ и черновиков потребуется подтверждение.</small>`)}
 function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='training-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 const tuple=(x,n)=>Array.isArray(x)&&x.length===n&&x.every(v=>typeof v==='string');
-function valid(o){return o.version===1&&o.programs.length&&o.programs.every(([n,days])=>typeof n==='string'&&days.length&&days.every(rows=>rows.length&&rows.every(r=>tuple(r,2))))&&o.measures.every(r=>tuple(r,3)&&Number.isFinite(+r[2]))&&o.sessions.every(s=>tuple([s.name,s.date,s.id],3)&&s.rows.every(r=>tuple(r.slice(0,5),5)&&[1,2].includes(r[5])))&&Object.entries(o.drafts).every(([k,s])=>/^\d+-\d+$/.test(k)&&typeof s.date==='string'&&s.rows.length===o.programs[k.split('-')[0]][1][k.split('-')[1]].length&&s.rows.every(r=>tuple(r.slice(0,5),5)&&[0,1,2].includes(r[5])))}
+function validDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(v).toISOString().slice(0,10)===v}
+function valid(o){return o.version===1&&o.programs.length&&o.programs.every(([n,days])=>typeof n==='string'&&days.length&&days.every(rows=>rows.length&&rows.every(r=>tuple(r,2))))&&o.measures.every(r=>tuple(r,3)&&validDate(r[0])&&Number.isFinite(+r[2]))&&o.sessions.every(s=>tuple([s.name,s.date,s.id],3)&&validDate(s.date)&&s.rows.every(r=>tuple(r.slice(0,5),5)&&[1,2].includes(r[5])))&&Object.entries(o.drafts).every(([k,s])=>/^\d+-\d+$/.test(k)&&validDate(s.date)&&s.rows.length===o.programs[k.split('-')[0]][1][k.split('-')[1]].length&&s.rows.every(r=>tuple(r.slice(0,5),5)&&[0,1,2].includes(r[5])))}
 $('#file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const o=JSON.parse(await f.text());if(!valid(o))throw Error();
@@ -40,7 +42,7 @@ $('#file').onchange=async e=>{
  if(!replace&&!confirm('Добавить только тренировки и замеры?'))return;
  const prev=structuredClone(db);
  if(replace){db.programs=o.programs;db.drafts=o.drafts;p=d=0}
- for(let s of o.sessions)if(!db.sessions.some(t=>t.id===s.id))db.sessions.unshift(s);
+ for(let s of o.sessions.slice().reverse())if(!db.sessions.some(t=>t.id===s.id))db.sessions.unshift(s);
  for(let m of o.measures)if(!db.measures.some(t=>t.join('|')===m.join('|')))db.measures.push(m);
  if(!save()){db=prev;return}modal.close();show(0);notify('Данные загружены')
  }catch{notify('Нужен JSON из этого дневника')}
@@ -116,7 +118,7 @@ function editDay(i,j){
  if(db.drafts[i+'-'+j])return notify('Сначала заверши тренировку этого дня');
  const pr=db.programs[i];
  popup(`<h2>День ${j+1}</h2>${pr?'':'<input id="pname" placeholder="Название программы">'}<p class="hint">По одному упражнению в строке. После знака | укажи план. Одинаковые названия объединяются на графике.</p><textarea id="plan" style="height:32vh" placeholder="Присед | 4×12">${esc((pr?.[1][j]||[]).map(r=>r.join(' | ')).join('\n'))}</textarea><button class="full yes" id="apply">Сохранить</button>`);
- $('#apply').onclick=()=>{const name=pr?.[0]||$('#pname').value.trim(),rows=$('#plan').value.split('\n').filter(l=>l.trim()).map(l=>{let [x,...y]=l.split('|');return [x.trim(),y.join('|').trim()]});if(!name||!rows.length||rows.some(r=>!r[0])||new Set(rows.map(r=>r[0])).size!==rows.length)return notify('Введи название и разные упражнения');
+ $('#apply').onclick=()=>{const name=pr?.[0]??$('#pname').value.trim(),rows=$('#plan').value.split('\n').filter(l=>l.trim()).map(l=>{let [x,...y]=l.split('|');return [x.trim(),y.join('|').trim()]});if(!name||!rows.length||rows.some(r=>!r[0])||new Set(rows.map(r=>r[0])).size!==rows.length)return notify('Введи название и разные упражнения');
  if(!pr)db.programs.push([name,[]]);db.programs[i][1][j]=rows;save();modal.close();programs()}
 }
 function warmup(){

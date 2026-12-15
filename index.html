@@ -96,7 +96,7 @@ dialog{margin:auto;width:min(92%,460px);color:inherit;max-height:88dvh;padding:2
 @media(min-width:650px){.plot svg{max-height:none}.spark svg{max-height:none}.plot{max-width:470px;margin-inline:auto}}
 </style>
 <div id="notice" role="status" hidden></div>
-<div class="row top"><div><small id="store"></small><h1></h1></div><button data-glass="control" onclick="backup()" aria-label="Данные и резервная копия"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/><g fill="white"><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></g></svg></button></div>
+<div class="row top"><div><small id="store" aria-live="polite"></small><h1></h1></div><button data-glass="control" onclick="backup()" aria-label="Данные и резервная копия"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/><g fill="white"><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></g></svg></button></div>
 <main id="app"></main><nav data-glass="bar"></nav><dialog data-glass="sheet"></dialog><input hidden type="file" id="file" accept=".json,application/json">
 <script>
 'use strict';
@@ -109,17 +109,103 @@ const titles=['Тренировка','Прогресс','Программы','И
 const paths=['M3 12h4l3-9 4 18 3-9h4','M4 20V10m8 10V4m8 16v-7','M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3ZM12 6v16','M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v6l4 2','M12 22c5 0 8-3.5 8-8 0-3-1-5-3-7 0 2-1 3-2 4 0-4-1-6-5-9 1 5-6 7-6 13 0 4 3 7 8 7Zm0 0c-4-1-4-5 0-8 0 2 4 3 2 7'];
 const initial={version:1,programs:[['2 дня',[[['Пресс со штангой','4×12'],['Присед','4×12'],['Мёртвая тяга','4×12'],['Выпады','4×15'],['Икры','4×12'],['Жим','4×8'],['Жим гантелей','4×12'],['Протяжка','4×12'],['Тяга нижнего блока','4×12']],[['Пресс','4×max'],['Подтягивания','4×8'],['Тяга верхнего блока','4×8'],['Гипер','4×20'],['Молотки','4×10'],['Жим узким','4×10']]]]],sessions:[],measures:[],drafts:{}};
 const defaults=structuredClone(initial.programs);
-let db=initial,raw=null,locked=false,tab=0,p=0,d=0,metric='Вес',exercise='',timer;
-try{raw=localStorage.getItem(key);if(raw)db=JSON.parse(raw)}catch{locked=true}
+let db=structuredClone(initial),raw=null,locked=false,tab=0,p=0,d=0,metric='Вес',exercise='',timer;
+let unreadable=false;
+try{raw=localStorage.getItem(key);if(raw)db=JSON.parse(raw)}catch{locked=true;unreadable=!!raw}
 p=db.p||0;d=db.d||0;
 function notify(s){if(modal.open)modal.append($('#notice'));else document.body.prepend($('#notice'));clearTimeout(timer);$('#notice').textContent=s;$('#notice').hidden=false;timer=setTimeout(()=>$('#notice').hidden=true,3600)}
-function status(){$('#store').textContent=locked?'Не сохранено · скачайте копию':raw?'Сохранено на устройстве':'Мои тренировки';$('#store').className=locked?'error':raw?'saved':''}
-function save(){
- try{if(locked||localStorage.getItem(key)!==raw)throw Error();db.p=p;db.d=d;let next=JSON.stringify(db);localStorage.setItem(key,next);raw=next;status();return true}
- catch{locked=true;status();notify('Запись недоступна или открыта другая вкладка. Скачайте резервную копию.');return false}
+const rescueKey=key+':pending';
+let pending=null,temporary=false;
+function status(){
+ const active=tab===0&&db.drafts[slot()];
+ $('#store').textContent=locked?(temporary?'Только во вкладке · скачай копию':'Не сохранено · скачай копию'):active?'Черновик сохранён':raw?'Сохранено на устройстве':'Мои тренировки';
+ $('#store').className=locked?'error':raw?'saved':''
 }
+function save(){
+ try{
+  if(unreadable||localStorage.getItem(key)!==raw)throw Error();
+  db.p=p;db.d=d;
+  const next=JSON.stringify(db);
+  localStorage.setItem(key,next);raw=next;locked=false;
+  if(pending){
+   pending=null;temporary=false;
+   try{sessionStorage.removeItem(rescueKey)}catch{}
+  }
+  status();return true
+ }catch{
+  locked=true;status();notify('Не удалось сохранить дневник. Скачай копию в «Мои данные».');return false
+ }
+}
+function checkpoint(){
+ if(!pending)return;
+ try{
+  sessionStorage.setItem(rescueKey,JSON.stringify(pending));temporary=true
+ }catch{temporary=false}
+}
+function persistDraft(){
+ const id=slot();
+ if(!pending){
+  const base=raw&&!unreadable?JSON.parse(raw):initial;
+  pending={id,base:base.drafts[id]||null,plan:db.programs[p][1][d],session:base.sessions[0]?.id||null}
+ }
+ pending.value=draft;
+ db.drafts[id]=draft;
+ if(!retryDraft()){checkpoint();status()}
+}
+function retryDraft(){
+ if(!pending)return true;
+ try{
+  const latest=localStorage.getItem(key);
+  if(latest!==raw){
+   const other=JSON.parse(latest);
+   if(!other||!valid(other)||JSON.stringify(other.programs[p][1][d])!==JSON.stringify(pending.plan)
+      ||JSON.stringify(other.drafts[slot()]||null)!==JSON.stringify(pending.base)
+      ||(other.sessions[0]?.id||null)!==pending.session)throw Error();
+   db=other;raw=latest;db.drafts[slot()]=draft
+  }
+  return save()
+ }catch{
+  locked=true;status();notify('Дневник изменён в другой вкладке. Скачай копию перед выходом.');return false
+ }
+}
+function resumeDraft(){
+ try{
+  const record=JSON.parse(sessionStorage.getItem(rescueKey));
+  if(!record)return;
+  const [a,b]=record.id.split('-').map(Number);
+  const current=db.drafts[record.id]||null;
+  if(JSON.stringify(record.value)===JSON.stringify(current)){sessionStorage.removeItem(rescueKey);return}
+  if(JSON.stringify(db.programs[a][1][b])!==JSON.stringify(record.plan)||!valid({...db,drafts:{[record.id]:record.value}}))return;
+  if(JSON.stringify(current)!==JSON.stringify(record.base)||(db.sessions[0]?.id||null)!==record.session){
+   if(!confirm('Осталась несохранённая копия тренировки из этой вкладки. Восстановить её вместо текущего черновика? История сохранится.')){sessionStorage.removeItem(rescueKey);return}
+  }
+  p=a;d=b;draft=record.value;pending=record;temporary=true;
+  db.drafts[slot()]=draft;retryDraft()
+ }catch{}
+}
+function refreshDiary(){
+ if(pending){retryDraft();return}
+ if(locked||modal.open)return;
+ try{
+  const latest=localStorage.getItem(key);
+  if(!latest||latest===raw)return;
+  const other=JSON.parse(latest);
+  if(!valid(other))return;
+  const changed=JSON.stringify(db.drafts[slot()])!==JSON.stringify(other.drafts[slot()])||JSON.stringify(db.programs)!==JSON.stringify(other.programs)||JSON.stringify(db.sessions)!==JSON.stringify(other.sessions);
+  raw=latest;db=other;
+  if(!db.programs[p]?.[1][d])p=d=0;
+  if(tab===0&&!changed){if(db.drafts[slot()])draft=db.drafts[slot()];status();return}
+  const y=scrollY;show(tab);scrollTo(0,y)
+ }catch{}
+}
+function pauseDiary(){if(pending&&!retryDraft())checkpoint()}
+window.addEventListener('pagehide',pauseDiary);
+window.addEventListener('pageshow',refreshDiary);
+window.addEventListener('focus',refreshDiary);
+window.addEventListener('storage',e=>{if(e.key===key)refreshDiary()});
+document.addEventListener('visibilitychange',()=>document.hidden?pauseDiary():refreshDiary());
 function popup(html){document.body.prepend($('#notice'));modal.innerHTML=html+'<button class="full" onclick="modal.close()">Закрыть</button>';modal.showModal()}
-modal.onclose=()=>document.body.prepend($('#notice'));
+modal.onclose=()=>{document.body.prepend($('#notice'));refreshDiary()};
 const themeKey='moi-trenirovki:liquid';
 try{if(localStorage.getItem(themeKey)==='off')document.documentElement.dataset.liquid='off'}catch{}
 function changeGlass(el){
@@ -253,7 +339,7 @@ function graph(points,unit){
 }
 const slot=()=>p+'-'+d;
 let draft;
-function switchDay(a,b){p=a;d=b;save();show(0)}
+function switchDay(a,b){if(!retryDraft()){show(0);return}p=a;d=b;save();show(0)}
 function train(){
  const [name,days]=db.programs[p],rows=days[d];
  draft=db.drafts[slot()]||{date:today(),rows:rows.map(([n,plan])=>{
@@ -264,7 +350,7 @@ function train(){
  ${!db.sessions.length?'<button class="full" onclick="backup()">Загрузить свою историю ↓</button>':''}
  ${rows.map(([n,plan],i)=>{
  const r=draft.rows[i],past=attempts(n).slice(0,2);
- return `<article data-glass="widget"><details ${i===0?'open':''}><summary><i></i><div><h2>${esc(n)}</h2><small>План · ${esc(plan)||'Свободный'}</small><small class="short"></small></div></summary>
+ return `<article data-glass="widget"><details ${i===(draft.last??0)?'open':''}><summary><i></i><div><h2>${esc(n)}</h2><small>План · ${esc(plan)||'Свободный'}</small><small class="short"></small></div></summary>
  ${past.map(([dt,v],j)=>{let diff=(Date.parse(draft.date)-Date.parse(dt))/86400000;let info=`<div class="past ${v[5]===2?'bad':v[5]===0?'neutral':''}"><div class="row"><span>${date(dt)}</span><strong>${['Без отметки','✓ Сделал','× Не сделал'][v[5]]}</strong></div><b>${result(v)}</b>${diff>=0?'<small>'+(diff===0?'Сегодня':diff===1?'Вчера':'Дней назад · '+diff)+'</small>':''}${v[4]?'<p>'+esc(v[4])+'</p>':''}</div>`;return j?'<details><summary>Предпоследний результат</summary>'+info+'</details>':info}).join('')||'<p class="hint">Нет прошлых результатов</p>'}
  <div id="fields${i}"></div>
  <div class="row actions"><button onclick="mark(${i},1)">✓ Сделал</button><button onclick="mark(${i},2)">× Не сделал</button></div>
@@ -272,7 +358,9 @@ function train(){
  }).join('')}<button class="full yes" onclick="finish()">Завершить тренировку</button><p class="hint">В историю попадут только отмеченные упражнения. Черновики сохраняются отдельно для каждого дня.</p>`;
  rows.forEach((_,i)=>renderInputs(i));update()
 }
-function edit(i,k,v){draft.rows[i][k]=v;db.drafts[slot()]=draft;save();update()}
+function edit(i,k,v){draft.rows[i][k]=v;draft.last=i;
+ draft.touched??={};draft.touched[i]=true;
+ persistDraft();update()}
 function mark(i,v){edit(i,5,draft.rows[i][5]===v?0:v)}
 function update(){
  const count=draft.rows.filter(r=>r[5]).length;
@@ -280,11 +368,12 @@ function update(){
  document.querySelectorAll('article').forEach((a,i)=>{const r=draft.rows[i],v=r[5],prev=attempts(r[0])[0];
  a.querySelector('i').textContent=v?v===1?'✓':'↻':String(i+1).padStart(2,'0');
  a.querySelector('i').className=v?v===1?'selected':'bad':'';
- const recap=v?r:prev?.[1];
- a.querySelector('.short').innerHTML=recap?(v?'':'Было · ')+(detailsOf(recap).sets.length?esc(recap[1])+' подх. '+(recap[3]?'· до '+esc(recap[3])+' кг':''):result(recap))+' · '+['Без отметки','✓ Сделал','× Не сделал'][recap[5]]:'Нет прошлых результатов';
+ const touched=draft.touched?.[i],recap=v||touched?r:prev?.[1];
+ a.querySelector('.short').innerHTML=recap?(v?'':touched?'Черновик · ':'Было · ')+(detailsOf(recap).sets.length?esc(recap[1])+' подх. '+(recap[3]?'· до '+esc(recap[3])+' кг':''):result(recap))+' · '+['Без отметки','✓ Сделал','× Не сделал'][recap[5]]:'Нет прошлых результатов';
  a.querySelectorAll('.actions button').forEach((b,j)=>{b.className=v===j+1?j?'bad':'selected':v||j?'':'yes';b.setAttribute('aria-pressed',v===j+1)})})
 }
 function finish(){
+ if(!retryDraft())return;
  const rows=draft.rows.filter(r=>r[5]);if(!rows.length)return notify('Сначала отметьте упражнения');
  for(let r of rows)if(detailsOf(r).sets.some(([rep,w])=>(r[5]===1&&!rep.trim())||(w&&!/^\d+([.,]\d+)?$/.test(w)))||(r[5]===1&&(!r[1]||!r[2].trim()))||(r[1]&&!/^\d+$/.test(r[1]))||(r[3]&&!/^\d+([.,]\d+)?$/.test(r[3])))return notify('Проверьте поля упражнения «'+r[0]+'»');
  popup(`<h2>Завершить тренировку?</h2><p>Сохранятся ${rows.length} из ${draft.rows.length} упражнений. Неотмеченные строки будут пропущены, черновик этого дня закроется.</p><label>Дата занятия<input type="date" id="when" value="${esc(draft.date)}"></label><button class="full yes" id="commit">Сохранить в историю</button>`);
@@ -440,5 +529,6 @@ async function loadPersonal(){
  }catch{show(0);notify('Не удалось открыть архив. Проверьте полноту личной ссылки.')}
 }
 window.addEventListener('hashchange',loadPersonal);
+resumeDraft();
 loadPersonal()
 </script></html>
